@@ -140,7 +140,7 @@ pub struct ModelCall {
 - 기록이 없다는 이유만으로 프로세스가 멈췄다고 판정하지 않아요. 20분이 지나면 표시만 `NoRecentActivity`로 바꾸고 별도의 `Stopped` 상태는 만들지 않아요. 승인·질문 대기 기록의 교차 도구 판정은 S1-2에서 조사해요.
 - 캐시는 열린 턴과 마지막 활동 시각까지만 보관해요. `Running`과 `NoRecentActivity`는 캐시에서 바로 꺼내지 않고 `list_sessions`를 조회할 때마다 현재 시각과 비교해 다시 정해요. 파일 크기와 수정 시각이 그대로여도 20분 경계를 지나면 상태가 바뀌어야 해요.
 
-제목은 Codex의 최신 `session_index.thread_name`, Claude Code의 마지막 `custom-title.customTitle`을 먼저 써요. 없으면 Codex는 서브에이전트 이름과 첫 실제 사용자 메시지, Claude Code는 첫 실제 사용자 메시지와 서브에이전트 이름을 쓰고, 둘 다 없을 때만 마지막 `slug`를 써요. `slug`는 작업 내용을 설명하는 제목이라는 근거가 없어서 앞선 후보를 대신하지 않아요. 공백을 한 줄로 정리하고 목록에는 CSS로 자르며, 실제 제목과 비교할 때는 원본 후보를 보존해요.
+제목은 Codex의 최신 `session_index.thread_name`, Claude Code의 마지막 `custom-title.customTitle`을 먼저 써요. 없으면 Codex는 서브에이전트 이름과 첫 실제 사용자 메시지를 쓰고, Claude Code는 첫 실제 사용자 메시지를 써요. Claude Code는 그것도 없을 때만 마지막 `slug`를 써요. `slug`는 작업 내용을 설명하는 제목이라는 근거가 없어서 앞선 후보를 대신하지 않아요. 공백을 한 줄로 정리하고 목록에는 CSS로 자르며, 실제 제목과 비교할 때는 원본 후보를 보존해요.
 
 제목 후보로 쓰는 사용자 메시지는 사람이 직접 쓴 지시여야 해요. Codex에서는 `AGENTS.md` 지침, `environment_context`, 스킬 본문처럼 자동으로 주입된 `user` 메시지를 제외해요. Claude Code에서는 `isMeta` 기록과 명령 래퍼처럼 사용자가 입력한 명령을 감싸는 메시지를 제외해요. 이 구분은 합성 기록으로 검사해요.
 
@@ -188,7 +188,7 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
   - Acceptance: 명령 하나로 `Aspido.app`이 만들어지고 Finder에서 열려요. React와 Vite를 고른 이유와 대안을 ADR에 `proposed`로 기록해요. Tauri 권한은 추가하지 않아요.
   - Verify: `pnpm install --frozen-lockfile && pnpm typecheck && pnpm tauri build --bundles app`, 빌드한 앱을 직접 열고 종료
   - Files: `apps/desktop`, `Cargo.toml`, `docs/adr`
-- [ ] Task 2: 세션 요약 읽기
+- [x] Task 2: 세션 요약 읽기
   - Acceptance: 합성 Codex와 Claude Code 기록에서 제목, 폴더, 상위 세션, 상태, 활동 시각을 읽어요. 상태 표의 모든 경계와 20분 경계, 깨진 줄, 사라진 상위 세션, 같은 ID의 중복 파일을 검사해요. 공통 타입의 JSON 계약과 읽기 실패 개수도 검사해요.
   - Verify: `cargo test -p aspido-core -p aspido-adapters`
   - Files: `crates/core`, `crates/adapters`
@@ -223,3 +223,4 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
 - 2026-12-29: `origin/main`의 `33481ee`에서 worktree를 만들고 실제 기록 형식, Xcode 없는 Tauri 빌드, 화면 등록과 CI 근거로 Gate 1 결정을 채웠어요.
 - 2026-12-29: Gate 1 조건부 승인을 받아 공통 타입을 control tower의 스키마 표에 맞추고, 조회 시각 기준 상태 계산, 주입 메시지 제외, Claude 제목 우선순위, 마지막 활동 시각 기준 14일 필터를 계획에 반영했어요.
 - 2026-12-29: Task 1을 마쳤어요. `cargo fmt --all --check`, `pnpm typecheck`, `pnpm tauri build --bundles app`이 통과했고 9.61MiB의 `Aspido.app`을 열어 메뉴와 첫 화면을 확인한 뒤 직접 띄운 프로세스만 종료했어요. React와 Vite 결정은 `proposed` ADR로 기록했어요.
+- 2026-12-29: Task 2를 마쳤어요. 공통 타입과 최근 세션 읽기를 구현하고 `cargo test -p aspido-core -p aspido-adapters`, `cargo clippy -p aspido-core -p aspido-adapters --all-targets -- -D warnings`가 통과했어요. 합성 기록으로 주입 메시지 제외, 제목 우선순위, 파일 변경 없는 20분 경계, 마지막 활동 시각 기준 14일 필터, 상태, 서브에이전트, 중복 ID, 깨진 파일을 검사했어요.
