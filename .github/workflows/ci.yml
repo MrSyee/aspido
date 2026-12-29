@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy,rustfmt
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+      - name: Check Rust formatting
+        run: cargo fmt --all --check
+      - name: Lint Rust
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test Rust
+        run: cargo test --workspace
+      - name: Check SQLite schema constraints
+        shell: bash
+        run: |
+          set +e
+          sqlite3 :memory: < crates/store/tests/schema-check.sql > /tmp/aspido-schema.out 2> /tmp/aspido-schema.err
+          status=$?
+          set -e
+          test "$status" -ne 0
+          test "$(wc -l < /tmp/aspido-schema.err | tr -d ' ')" -eq 19
+          grep -q 'EXPECT 19 ERRORS BELOW' /tmp/aspido-schema.out
+          grep -q 'DONE WITH EVIDENCE|done' /tmp/aspido-schema.out
+          grep -q '^ok$' /tmp/aspido-schema.out
+      - name: Install desktop dependencies
+        working-directory: apps/desktop
+        run: pnpm install --frozen-lockfile
+      - name: Test desktop
+        working-directory: apps/desktop
+        run: |
+          pnpm test
+          pnpm typecheck
+      - name: Build Aspido.app
+        working-directory: apps/desktop
+        run: pnpm tauri build --bundles app
