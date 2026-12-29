@@ -80,7 +80,7 @@ ADR 하나에는 결정 하나만 담고, 1~2페이지로 정리해요.
 - MR 없이 작업하면 사용자가 ADR 내용을 승인한 뒤 `accepted`로 바꿔요. 에이전트가 스스로 승인하지 않아요.
 - 기본 브랜치에 들어간 `accepted`와 `rejected` ADR의 본문은 고치거나 삭제하지 않아요.
 
-결정이 바뀌면 새 ADR을 작성하고 이전 ADR을 링크해요. 이전 ADR에서는 상태 한 줄만 `superseded by`로 바꿔요. 코드와 `AGENTS.md`의 링크도 새 ADR로 옮겨요.
+결정이 바뀌면 새 ADR을 작성하고 이전 ADR을 링크해요. 이전 ADR에서는 상태 한 줄만 `superseded by`로 바꿔요. 코드와 시스템 설계의 링크도 새 ADR로 옮겨요.
 
 ## 코드와 연결하기
 
@@ -91,7 +91,7 @@ ADR 하나에는 결정 하나만 담고, 1~2페이지로 정리해요.
 - docs/adr/YYYYMMDD-HHMMSS-<english-slug>.md
 ```
 
-구조 전반에 적용되는 결정은 여러 코드에 링크를 넣지 않고 `AGENTS.md`의 관련 규칙에 연결해요. 아직 없는 코드에는 링크를 미리 만들지 않아요.
+구조 전반에 적용되는 결정은 여러 코드에 링크를 넣지 않고 [시스템 설계](../system-design.md)의 관련 절에 연결해요. `AGENTS.md`에는 ADR 목록이나 개별 링크를 추가하지 않아요. 아직 없는 코드에는 링크를 미리 만들지 않아요.
 
 ## 찾는 방법
 
@@ -105,5 +105,5 @@ find docs/adr -maxdepth 1 -type f -name '2*.md' | sort -r
 rg 'session-host|SQLite' docs/adr
 
 # ADR을 연결한 코드 검색
-rg '설계 결정 기록' crates apps AGENTS.md
+rg '설계 결정 기록' crates apps
 ```

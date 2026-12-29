@@ -1,5 +1,14 @@
 # Aspido 작업 지침
 
+## 작업 계획
+
+개발 작업은 `dev-order` 스킬의 절차를 따르고, 계획 문서는 `.plans/`에 작성해요. 카드 형식과 상태 폴더는 `plan-board` 스킬을 따라요.
+
+- 새 계획은 `.plans/backlog/`에 만들고, 승인받기 전에는 구현하지 않아요. 시작하면 `in-progress/`, 끝나면 `complete/`로 옮겨요.
+- PR이 여러 개 필요한 작업은 `kind: control-tower` 카드로 전체 순서를 관리하고, 작업마다 상세 카드를 따로 만들어요.
+- 계획에는 범위, 완료 조건, 확인 방법을 적어요. 확인하지 않은 항목은 완료로 표시하지 않아요.
+- 이 저장소는 공개되어 있어요. 계획, 테스트 기록, 화면 캡처에 회사 정보, 비밀 정보, 실제 세션 내용을 넣지 않아요.
+
 ## 아키텍처 결정 기록(ADR)
 
 중요한 아키텍처 결정은 `docs/adr`에 기록해요. 작성 기준, 형식, 상태 관리는 [ADR 작성 규칙](docs/adr/README.md)을 따라요.
@@ -10,10 +19,3 @@
 - 기존 결정과 충돌할 때: 임의로 진행하지 않고 사용자에게 알려요. 결정을 바꾸기로 하면 새 ADR을 작성하고, 이전 ADR은 상태 한 줄만 바꿔요.
 - 승인: 사용자의 승인이나 MR 합의 없이 `accepted`로 바꾸지 않아요.
 - 작업 후: 결정이 현재 설계나 제품 동작을 바꿨다면 [시스템 설계](docs/system-design.md)와 [기획서](docs/product-plan.md)도 함께 고쳐요. 완료 보고에는 작성하거나 대체한 ADR을 적어요.
-
-설계 결정 기록:
-
-- [독립 데스크톱 앱과 CLI를 Rust와 Tauri로 만든다](docs/adr/20261229-164425-build-standalone-app-with-rust-tauri-and-cli.md)
-- [에이전트 원본을 프로젝트의 `.agents/agents`에서 Git으로 관리한다](docs/adr/20261229-164425-store-agents-in-project-git.md)
-- [결정 권한과 도구 승인을 앱 DB에만 저장한다](docs/adr/20261229-164425-keep-decision-authority-in-app-db.md)
-- [세션마다 session-host를 실행해 작업을 유지한다](docs/adr/20261229-164425-keep-sessions-alive-with-session-host.md)

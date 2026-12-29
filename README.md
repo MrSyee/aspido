@@ -5,6 +5,7 @@
 - [기획서](docs/product-plan.md)
 - [시스템 설계와 디렉토리 구조](docs/system-design.md)
 - [ADR 작성 규칙](docs/adr/README.md)
+- [첫 정식 버전 작업 계획](.plans/in-progress/2026-12-29-aspido-v1-control-tower.md)
 - [화면 프로토타입](prototype/index.html): 브라우저로 열어요.
 
 ```sh
