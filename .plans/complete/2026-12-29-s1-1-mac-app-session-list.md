@@ -1,7 +1,7 @@
 ---
 id: 2026-12-29-s1-1-mac-app-session-list
 title: Mac 앱과 기본 세션 목록
-status: in-progress
+status: complete
 created: 2026-12-29
 updated: 2026-12-29
 source: ../in-progress/2026-12-29-aspido-v1-control-tower.md
@@ -213,9 +213,15 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
 
 ## Handoff
 
-- Status: waiting for re-review
-- 반영한 리뷰: P1 1건, P2 2건, P3 2건을 모두 수정했어요.
-- 다음 단계: 새 CI 결과를 확인하고 같은 리뷰어의 재리뷰를 기다려요.
+- Status: complete, waiting for Gate 2 merge instruction
+- 반영한 리뷰: P1 1건, P2 2건, P3 2건을 수정했고 재리뷰에서 `No findings`를 받았어요.
+- 다음 단계: 컨트롤타워의 머지 지시를 기다려요.
+
+## Result
+
+- Outcome: Tauri 2, React, Vite로 최근 14일 Codex와 Claude Code 세션을 프로젝트별로 보여 주는 `Aspido.app`, 공통 기록 타입, 화면 등록 구조, CI를 만들었어요.
+- Evidence: 최종 카드 커밋 전 코드 SHA `47961ee3d8976239baa67d5771c58abe911e4dd9`에서 CI `verify`가 13분 3초 만에 통과했고, 같은 SHA의 [재리뷰 댓글 8183469286](https://github.com/MrSyee/aspido/pull/1#issuecomment-8183469286)은 `No findings`였어요. 합성 화면 캡처는 [PR 댓글 8182686100](https://github.com/MrSyee/aspido/pull/1#issuecomment-8182686100), 수정·검증 기록은 [PR 댓글 8183406533](https://github.com/MrSyee/aspido/pull/1#issuecomment-8183406533)에 있어요.
+- Remaining work: 이 작업 범위에서 남은 구현과 수정은 없어요. `cargo-audit`이 설치돼 있지 않아 Rust 의존성 감사는 실행하지 못했고, 도구가 준비되면 `cargo audit`를 한 번 실행해요. 머지는 컨트롤타워의 지시 뒤 진행해요.
 
 ## Progress Log
 
@@ -229,3 +235,5 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
 - 2026-12-29: Task 4를 마쳤어요. PR의 `verify` 작업이 고정 SHA `a8af88de09033d056e08fd4183d24df14012fa65`에서 12분 3초 만에 통과했어요. 합성 화면 캡처는 [PR 댓글 8182686100](https://github.com/MrSyee/aspido/pull/1#issuecomment-8182686100)에 첨부했어요. 리뷰가 끝날 때까지 카드는 `in-progress/`에 둬요.
 - 2026-12-29: 리뷰 발견 사항을 모두 수정했어요. `list_sessions`는 공유 `Arc<Mutex<_>>`와 `spawn_blocking`으로 옮기고 화면 폴링에 단일 실행 제한을 적용했어요. Codex 제목 색인 변경 때 세션 파일 캐시를 유지하고 대체 제목 위에 새 제목만 적용했으며, 회귀 테스트로 재파싱 횟수가 늘지 않는 것을 확인했어요. 번들 CSP는 자체 스크립트·스타일·이미지와 Tauri IPC만 허용하고, 프로젝트 식별자는 안전한 순번으로 바꿨어요. ADR의 잘못된 대안명과 좁은 화면 메뉴 아이콘도 고쳤어요. 전체 Rust·화면 검사, 스키마 검사, `pnpm audit`(취약점 없음), 일반 `Aspido.app` 빌드가 통과했고 `cargo-audit`은 설치돼 있지 않아 실행하지 않았어요.
 - 2026-12-29: 합성 HOME으로 밝은·어두운 테마 번들을 각각 실행해 1180×760 창과 CSP 거부 로그 없음, 빈 오류 출력을 확인했어요. 개발 화면에서는 두 테마와 640px 화면을 확인했고 가로 넘침은 없었어요. 본문 대비는 밝은 화면 15.21:1·어두운 화면 13.19:1, 보조 글자는 5.44:1·7.48:1이었어요. 안전한 프로젝트 ID, 중복 ID 없음, 모든 버튼 이름과 라벨 참조, Tab 순서 `실행 도구 → 상태 → 하위 작업 펼치기 → 세션`을 확인했어요. 합성 300파일 트리에 활성 쓰기를 넣은 30회 폴링은 첫 읽기 99.23ms, 중앙값 7.67ms, 최대 18.93ms였어요.
+- 2026-12-29: 수정 커밋 `47961ee3d8976239baa67d5771c58abe911e4dd9`에서 GitHub Actions `verify`가 13분 3초 만에 통과했어요. [PR 해결 댓글 8183406533](https://github.com/MrSyee/aspido/pull/1#issuecomment-8183406533)에 다섯 발견 사항과 deeper verification 결과를 기록했어요. 카드는 `in-progress/`에 두고 재리뷰를 기다려요.
+- 2026-12-29: [재리뷰 댓글 8183469286](https://github.com/MrSyee/aspido/pull/1#issuecomment-8183469286)에서 이전 다섯 발견 사항이 모두 해결됐고 `No findings`를 받았어요. `cargo-audit` 미설치로 미실행한 사실을 남기고 카드를 완료로 옮겼어요. 머지는 하지 않았어요.
