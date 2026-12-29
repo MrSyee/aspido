@@ -192,7 +192,7 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
   - Acceptance: 합성 Codex와 Claude Code 기록에서 제목, 폴더, 상위 세션, 상태, 활동 시각을 읽어요. 상태 표의 모든 경계와 20분 경계, 깨진 줄, 사라진 상위 세션, 같은 ID의 중복 파일을 검사해요. 공통 타입의 JSON 계약과 읽기 실패 개수도 검사해요.
   - Verify: `cargo test -p aspido-core -p aspido-adapters`
   - Files: `crates/core`, `crates/adapters`
-- [ ] Task 3: 세션 목록 화면
+- [x] Task 3: 세션 목록 화면
   - Acceptance: Acceptance criteria 3~6번을 만족해요. 프로젝트별 묶음, 도구·상태 필터, 서브에이전트 접기, 읽지 못한 파일 수, 5초 폴링의 겹침 방지, 키보드 이동, 밝고 어두운 화면을 확인해요. 메뉴에는 실제로 등록한 세션 화면만 보여요.
   - Verify: `pnpm test && pnpm typecheck`, 합성 기록을 넣은 빌드 앱에서 키보드·테마·자동 새로고침 확인, `ui-capture: after`에 맞춘 합성 화면 캡처
   - Files: `apps/desktop`
@@ -224,3 +224,4 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
 - 2026-12-29: Gate 1 조건부 승인을 받아 공통 타입을 control tower의 스키마 표에 맞추고, 조회 시각 기준 상태 계산, 주입 메시지 제외, Claude 제목 우선순위, 마지막 활동 시각 기준 14일 필터를 계획에 반영했어요.
 - 2026-12-29: Task 1을 마쳤어요. `cargo fmt --all --check`, `pnpm typecheck`, `pnpm tauri build --bundles app`이 통과했고 9.61MiB의 `Aspido.app`을 열어 메뉴와 첫 화면을 확인한 뒤 직접 띄운 프로세스만 종료했어요. React와 Vite 결정은 `proposed` ADR로 기록했어요.
 - 2026-12-29: Task 2를 마쳤어요. 공통 타입과 최근 세션 읽기를 구현하고 `cargo test -p aspido-core -p aspido-adapters`, `cargo clippy -p aspido-core -p aspido-adapters --all-targets -- -D warnings`가 통과했어요. 합성 기록으로 주입 메시지 제외, 제목 우선순위, 파일 변경 없는 20분 경계, 마지막 활동 시각 기준 14일 필터, 상태, 서브에이전트, 중복 ID, 깨진 파일을 검사했어요.
+- 2026-12-29: Task 3을 마쳤어요. `cargo test -p aspido-desktop`, `cargo clippy -p aspido-desktop --all-targets -- -D warnings`, `pnpm test`, `pnpm typecheck`, `pnpm tauri build --bundles app`이 통과했어요. 합성 기록으로 펼치기와 도구 필터, Tab 키 이동을 확인하고 화면 캡처를 만들었어요. 실제 기록으로 앱을 12초 이상 열어 둔 뒤 직접 띄운 프로세스만 종료했어요. 처음 목록은 release 실행에서 2,879ms, 두 번째는 170ms였고 상위 작업 177개, 서브에이전트 58개, 읽지 못한 파일 0개를 확인했어요.

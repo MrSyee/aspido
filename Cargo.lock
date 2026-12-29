@@ -69,6 +69,8 @@ version = "0.0.0"
 name = "aspido-desktop"
 version = "0.0.0"
 dependencies = [
+ "aspido-adapters",
+ "aspido-core",
  "tauri",
  "tauri-build",
 ]

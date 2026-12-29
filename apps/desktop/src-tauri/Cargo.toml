@@ -8,6 +8,8 @@ publish.workspace = true
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+aspido-adapters = { path = "../../../crates/adapters" }
+aspido-core = { path = "../../../crates/core" }
 tauri = { version = "2", features = [] }
 
 [lib]
