@@ -1,0 +1,17 @@
+[package]
+name = "aspido-desktop"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+aspido-adapters = { path = "../../../crates/adapters" }
+aspido-core = { path = "../../../crates/core" }
+tauri = { version = "2", features = [] }
+
+[lib]
+name = "aspido_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
