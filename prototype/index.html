@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aspido 프로토타입</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#0a0a0a;--muted:#696969;--soft:#f5f5f5;--side:#f5f5f5;--hi:#eaeaea;--panel:#fafafa;--line:#e5e5e5;--pri:#171717;--prifg:#fafafa;--green:#2eb67d;--amber:#e8a33d;--amberfg:#a34a00;--amberbg:#fdebdc;--red:#dc3b30;--redbg:#fdecea;--blue:#2f5fb3;--think:#b9a7e8;--tool:#7da7ea;--resp:#7ccaa6;--wait:#efb866;--err:#e5776f;--c1:#cdbcf5;--c2:#f9cf9f;--c3:#a9d6f7;--c4:#a3e3dc}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151515;--fg:#f0f0f0;--muted:#acacac;--soft:#262626;--side:#222;--hi:#353535;--panel:#1c1c1c;--line:#ffffff1a;--pri:#e5e5e5;--prifg:#171717;--green:#3ecf8e;--amberfg:#fdba74;--amberbg:#43301c;--red:#ff8178;--redbg:#452522;--blue:#8fb4f5;--think:#8d7bc4;--tool:#5b87d0;--resp:#4a9f7a;--wait:#c08a3c;--err:#cc5a52;--c1:#8c76c9;--c2:#c38a4d;--c3:#5d93c2;--c4:#4fa39a}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--side);color:var(--fg);font:13px/1.5 "Geist",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}h1,h2,h3,p{margin:0;font-size:13px}h1,h2,h3,b{font-weight:600}:focus-visible{outline:2px solid #8a8a8a;outline-offset:1px}
+svg.i{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mut{color:var(--muted)}.sm{font-size:12px}.xs{font-size:11px}.row{display:flex;align-items:center;gap:7px;min-width:0}.sp{margin-left:auto}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.wrap{flex-wrap:wrap}.g{flex:1;min-width:0}.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#app{display:grid;grid-template-columns:196px minmax(0,1fr);height:100vh}#app.cost{grid-template-columns:196px minmax(0,1fr) 400px}
+#left{padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}.brand{font-weight:600;padding:2px 9px 10px}.ni{display:flex;align-items:center;gap:9px;height:30px;padding:0 9px;border-radius:7px;color:var(--muted);width:100%}.ni:hover,.ni.on{background:var(--hi)}.ni.on{color:var(--fg)}.gl{color:var(--muted);font-size:11.5px;padding:14px 9px 4px}
+main{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}header{display:flex;align-items:center;gap:8px;padding:10px 18px;min-height:51px;flex:none}header h1{font-size:15px;margin-right:8px}#view{flex:1;overflow:auto;min-height:0}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 10px;white-space:nowrap}.btn:hover{background:var(--soft)}.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--prifg)}.btn.pri:hover{opacity:.88}.ib{width:27px;height:27px;border-radius:6px;display:inline-grid;place-items:center;color:var(--muted);flex:none}.ib:hover{background:var(--hi);color:var(--fg)}.chip{height:26px;padding:0 9px;border-radius:7px;color:var(--muted);white-space:nowrap}.chip:hover,.chip[aria-pressed=true]{background:var(--soft)}.chip[aria-pressed=true]{color:var(--fg);font-weight:500}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px;line-height:17px;color:var(--muted);white-space:nowrap;flex:none}.cnt{background:var(--amberbg);color:var(--amberfg);border-radius:5px;font-size:11px;line-height:17px;padding:0 6px;font-weight:600;flex:none;white-space:nowrap}.cnt.bad{background:var(--redbg);color:var(--red)}.dot{width:7px;height:7px;border-radius:50%;background:#b0b0b0;flex:none}.dot.running{background:var(--green)}.dot.waiting{background:var(--amber)}.dot.failed,.dot.interrupted,.dot.stalled{background:var(--red)}.av{border-radius:6px;flex:none;display:block}
+.board{min-width:900px;padding:0 18px 26px}.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.colh{position:sticky;top:0;background:var(--bg);z-index:3;padding:2px 2px 7px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}.lane{padding:12px 0 15px;border-bottom:1px solid var(--line)}.lh{display:flex;gap:8px;align-items:center;margin-bottom:9px}.lh b{font-size:14px}.epics{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.mis{display:flex;align-items:center;gap:9px;background:var(--soft);border-radius:8px;padding:6px 10px;min-width:0;border:1px solid transparent}.mis:hover{background:var(--hi)}.seg{display:flex;gap:2px}.seg i{width:15px;height:5px;border-radius:2px;background:color-mix(in srgb,var(--fg) 15%,transparent)}.seg .done{background:var(--green)}.seg .build,.seg .review{background:var(--tool)}.seg .plan{background:var(--think)}.seg .alert{background:var(--amber)}.seg .bad{background:var(--red)}
+.cols>div{display:grid;gap:8px;align-content:start;min-width:0}.card{display:grid;gap:6px;width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:9px 10px;min-width:0}.card:hover{background:var(--panel)}.card b{font-weight:500;line-height:1.4;overflow-wrap:anywhere}.card.bad{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.ask{border-color:var(--amber)!important;animation:ask 2.8s ease-in-out infinite}@keyframes ask{0%,100%{background-color:var(--bg);box-shadow:0 0 0 0 transparent}50%{background-color:var(--amberbg);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 38%,transparent)}}
+.strip,.trk{background:color-mix(in srgb,var(--fg) 6%,transparent);position:relative;overflow:hidden;display:block}.strip{height:4px;border-radius:2px}.trk{height:15px;border-radius:4px}.strip i,.trk i{position:absolute;top:0;bottom:0}.trk i{border-radius:3px;min-width:3px}.thinking{background:var(--think)}.tool{background:var(--tool)}.response{background:var(--resp)}.waitstep{background:var(--wait)}.error{background:var(--err)}
+.page{max-width:940px;padding:4px 18px 40px}.req{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:5px}.req h2{font-size:14px}.acts{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}.lnk{color:var(--blue)}.lnk:hover{text-decoration:underline}
+.mwrap{padding:4px 18px 40px;display:grid;gap:26px}.mhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}.mhead h2{font-size:15px}.tb{width:100%;border-collapse:collapse;min-width:760px}.tb th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:5px 9px;border-bottom:1px solid var(--line)}.tb td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle}.tb tr[data-card]{cursor:pointer}.tb tr[data-card]:hover{background:var(--panel)}.tx{overflow-x:auto}
+.org{padding:4px 18px 40px;display:grid;gap:20px}.bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:9px}.bot{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}.bot:hover{background:var(--panel)}.team{display:grid;grid-template-columns:218px 26px minmax(0,1fr);align-items:center}.conn{height:1px;background:#aaa}.kids{border-left:1px solid #aaa;padding-left:14px}
+.split{display:grid;grid-template-columns:270px minmax(0,1fr);height:100%;border-top:1px solid var(--line)}.sl{border-right:1px solid var(--line);overflow:auto;padding:4px 8px 20px}.li{display:flex;gap:8px;align-items:center;width:100%;padding:6px 9px;border-radius:7px}.li:hover,.li.on{background:var(--soft)}#sc{overflow:auto}
+.chat{display:flex;flex-direction:column;min-height:100%;max-width:760px;margin:auto;padding:16px 20px}.msgs{flex:1;display:grid;gap:13px;align-content:start;padding-bottom:18px;font-size:13.5px;line-height:1.65}.me{justify-self:end;max-width:82%;background:var(--soft);border-radius:11px;padding:7px 12px}.box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}.box textarea{border:0;outline:0;background:none;resize:none;width:100%;display:block;height:38px}.note{background:var(--soft);border-radius:9px;padding:10px 12px;display:grid;gap:7px}.note.am{background:var(--amberbg)}
+.ov{position:fixed;inset:0;background:#0005;z-index:10;display:grid;place-items:center;padding:26px}.modal{background:var(--bg);border-radius:13px;width:min(1120px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0004}.mh{padding:15px 20px 12px;border-bottom:1px solid var(--line);display:grid;gap:5px}.mh h2{font-size:17px}.mb{display:grid;grid-template-columns:minmax(0,1fr) 274px;flex:1;min-height:0}.mm{overflow:auto;padding:16px 20px 24px}.ms{border-left:1px solid var(--line);overflow:auto;padding:16px;display:grid;gap:20px;align-content:start;background:var(--panel)}.sec{margin-bottom:24px}.sec>h3,.ms h3{margin-bottom:8px}.mm>.chat{padding:4px 0;min-height:calc(100% - 34px)}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;padding-left:228px}.tr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px;align-items:center;width:100%;padding:4px 0;border-radius:6px}.tr:hover{background:var(--panel)}.tr .chev{width:11px;height:11px;color:var(--muted)}.sts{margin:2px 0 8px 18px;padding:8px 12px;background:var(--panel);border-radius:8px;display:grid;gap:3px}.st{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:9px;align-items:center;font-size:12px}.st .trk{height:9px}.leg{display:flex;gap:11px;font-size:11px;color:var(--muted);padding-top:6px}.leg i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}.gr{font-size:12px;color:var(--muted);padding:9px 0 2px}
+.en{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding-bottom:15px}.en .bd{margin-top:3px}.doc{border:1px solid var(--line);border-radius:9px;margin-top:5px}.doc>button{display:flex;width:100%;gap:8px;align-items:center;padding:8px 11px}.doc>div{padding:2px 13px 12px 34px;line-height:1.65}.pm{width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--prifg);display:grid;place-items:center;font-size:11px;font-weight:600}.ck{display:grid;grid-template-columns:16px minmax(0,1fr);gap:7px;margin-bottom:8px}.ck .bx{width:14px;height:14px;border:1.5px solid #aaa;border-radius:4px;margin-top:3px;display:grid;place-items:center}.ck .ok{background:var(--green);border-color:var(--green);color:#fff}.ck svg{width:10px;height:10px;stroke-width:3}
+#cost{background:var(--panel);border-left:1px solid var(--line);overflow:auto;display:none;--surface:var(--bg);--muted-fg:var(--muted);--track:color-mix(in srgb,var(--fg) 8%,transparent);--lavender:#cdbcf5;--peach:#f9cf9f;--sky:#a9d6f7;--aqua:#a3e3dc;--pink:#f7bccf;--mint:#b9e8b4;--sage:#9fd9a9;--coral:#f8b0a6}:root[data-theme=dark] #cost{--lavender:#8c76c9;--peach:#c38a4d;--sky:#5d93c2;--aqua:#4fa39a;--pink:#c06d8b;--mint:#6aa865;--sage:#5d9d6a;--coral:#c56a5e}#app.cost #cost{display:block}.cr{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);width:min(540px,94vw);padding:19px;box-shadow:0 16px 50px #0004}dialog::backdrop{background:#0005}.f{display:grid;gap:12px}.f label,.f fieldset{display:grid;gap:4px;color:var(--muted);border:0;padding:0;margin:0}.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea,.ed{color:var(--fg);border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:6px 9px;width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.rad label{border:1px solid var(--line);border-radius:8px;padding:8px 9px;cursor:pointer;align-content:start}.rad label:has(:checked){border-color:var(--fg);background:var(--soft)}.rad input{position:absolute;opacity:0}.rad label:focus-within{outline:2px solid #8a8a8a}.rad b{color:var(--fg)}.tabs{display:flex;gap:4px;margin-bottom:13px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--pri);color:var(--prifg);border-radius:8px;padding:7px 13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}.toast.show{opacity:1}.empty{color:var(--muted);text-align:center;padding:36px 10px}
+@media(max-width:1000px){.mb{grid-template-columns:1fr;overflow:auto;display:block}.mm,.ms{overflow:visible}.ms{border-left:0;border-top:1px solid var(--line)}.ov{padding:10px}#app.cost{grid-template-columns:196px minmax(0,1fr)}#app.cost #cost{position:fixed;right:0;top:0;bottom:0;width:400px;z-index:8;box-shadow:-8px 0 30px #0003}}@media(max-width:700px){#app,#app.cost{grid-template-columns:1fr;grid-template-rows:auto 1fr}#left{flex-direction:row;padding:6px}.brand,.gl,#left .pj,#left .pr{display:none}.ni{width:auto;white-space:nowrap}.tr{grid-template-columns:130px 1fr}.axis{padding-left:138px}.split,.team{display:block}.rad,.two{grid-template-columns:1fr}header{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.ask{animation:none;background:var(--amberbg)!important;box-shadow:0 0 0 2px var(--amber)}}
+.card .xs .sp{white-space:nowrap}
+#cost{header{padding:0;min-height:0}button:disabled{opacity:.3;cursor:default}.note{background:none;padding:0;border-radius:0;display:block}.block{margin:0}.tabs{margin:0}.seg{gap:0}.bar{padding:0}
+.body { flex: 1; padding: 10px 10px 72px; display: grid; gap: 10px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+      header { display: flex; justify-content: space-between; align-items: center; }
+      h1 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin: 0; color: var(--muted-fg); }
+      h2 { font-size: 11.5px; font-weight: 600; color: var(--muted-fg); margin: 0 0 6px; }
+      .ghost { font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); }
+      .tabs { display: flex; gap: 4px; }
+      .tabs.small { flex-wrap: wrap; }
+      .tabs.small button { white-space: nowrap; }
+      .tabs button { padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted-fg); }
+      .tabs button[aria-pressed="true"] { background: color-mix(in srgb, var(--lavender) 45%, transparent); color: var(--fg); }
+      .tabs.main { border-bottom: 1px solid var(--line); gap: 0; }
+      .tabs.main button { flex: 1; text-align: center; border-radius: 0; padding: 6px 0; font-size: 12.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+      .tabs.main button[aria-pressed="true"] { background: none; font-weight: 600; border-bottom-color: color-mix(in srgb, var(--lavender) 90%, var(--fg)); }
+      .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: -2px; flex-wrap: wrap; }
+      .switches { justify-content: flex-start; gap: 6px 14px; }
+      .switch { display: inline-flex; align-items: center; gap: 6px; }
+      .switch-label { font-size: 11.5px; color: var(--muted-fg); }
+      .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+      .segmented button { padding: 3px 9px; font-size: 12px; color: var(--muted-fg); text-align: center; }
+      .segmented button + button { border-left: 1px solid var(--line); }
+      .segmented button[aria-pressed="true"] { background: color-mix(in srgb, var(--lavender) 45%, transparent); color: var(--fg); font-weight: 600; }
+      .note { font-size: 12px; color: var(--muted-fg); margin: 0; }
+      .alert { padding: 7px 10px; border-radius: 8px; font-size: 12.5px; background: color-mix(in srgb, var(--coral) 35%, transparent); border-left: 3px solid var(--coral); }
+      .block { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+      .current { border-color: color-mix(in srgb, var(--lavender) 70%, var(--line)); background: color-mix(in srgb, var(--lavender) 14%, var(--surface)); }
+      .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .figure { margin: 2px 0; display: flex; gap: 8px; align-items: baseline; }
+      .amount { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+      .amount.big { font-size: 20px; }
+      .won { color: var(--muted-fg); font-size: 12px; white-space: nowrap; margin-left: 6px; font-variant-numeric: tabular-nums; }
+      .meta { font-size: 11.5px; color: var(--muted-fg); }
+      .run { color: var(--fg); opacity: .75; }
+      .meta.indent { margin: -2px 0 4px 14px; }
+      .rows { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+      .srow { display: grid; gap: 3px; padding: 4px; border-radius: 7px; }
+      .srow.mine { background: color-mix(in srgb, var(--lavender) 20%, transparent); }
+      .sline, .mrow, .fline { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+      .sname, .mname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .session-toggle { width: 100%; border-radius: 4px; }
+      .session-toggle:hover { background: var(--track); }
+      .chevron { color: var(--muted-fg); }
+      .turns { margin: 4px 0 2px 6px; padding-left: 8px; border-left: 2px solid var(--line); min-width: 0; }
+      .turn { padding: 5px 0; border-top: 1px solid var(--line); }
+      .turn-prompt { margin: 2px 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+      .turn-model { padding-left: 6px; }
+      .turn-model-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .turn-model > :last-child { flex: none; }
+      .pname { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .project > .rows { margin-top: 6px; padding-left: 6px; border-left: 2px solid var(--line); }
+      .legend b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+      .mname em { font-style: normal; font-size: 11px; color: var(--muted-fg); }
+      /* 100% stacked bar: segments share the full width by cost, 2px apart. */
+      .stack { display: flex; gap: 2px; width: 100%; height: 10px; margin: 3px 0 2px; }
+      .stack.empty { background: var(--track); border-radius: 3px; }
+      .seg { display: block; flex: 1 1 0; min-width: 2px; height: 100%; border-radius: 2px; }
+      .seg:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+      .seg:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 8px; font-size: 11.5px; color: var(--muted-fg); }
+      .key { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .key .dot { width: 9px; height: 9px; border-radius: 2px; }
+      .share { font-size: 11px; color: var(--muted-fg); margin-left: 4px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; align-self: center; }
+      .daynav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 0; }
+      .nav { width: 26px; height: 22px; border-radius: 6px; border: 1px solid var(--line); text-align: center; font-size: 15px; line-height: 1; }
+      .range { font-size: 12px; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+      .chart { display: flex; gap: 8px; align-items: flex-end; height: 130px; margin: 8px 0 22px; position: relative; }
+      .col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; padding: 0 2px; border-radius: 6px; }
+      .col.picked { background: color-mix(in srgb, var(--lavender) 18%, transparent); }
+      .value { font-size: 10.5px; text-align: center; color: var(--muted-fg); white-space: nowrap; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+      .bar { display: flex; flex-direction: column-reverse; gap: 2px; min-height: 2px; max-height: calc(100% - 16px); border-radius: 4px 4px 2px 2px; overflow: hidden; background: var(--track); }
+      .bar > span { display: block; flex: 1 1 0; min-height: 1px; }
+      .tick { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--muted-fg); white-space: nowrap; }
+      .col.today .tick, .col.picked .tick { color: var(--fg); font-weight: 600; }
+      .donut-wrap { display: flex; align-items: center; gap: 14px; margin: 4px 0 8px; }
+      .donut { width: 96px; height: 96px; flex: none; overflow: visible; transition: transform .15s ease; }
+      .donut:hover, .donut.hovering { transform: scale(1.06); }
+      .donut .slice { cursor: pointer; transition: stroke-width .15s ease, opacity .15s ease; }
+      .donut.hovering .slice { opacity: .45; }
+      .donut .slice:hover, .donut .slice.active { stroke-width: 8.5; opacity: 1; }
+      .pick { padding: 2px 4px; margin: 0 -4px; border-radius: 6px; cursor: default; transition: background .15s ease; }
+      .pick.active { background: color-mix(in srgb, var(--lavender) 22%, transparent); }
+      .pick .mname { white-space: normal; overflow-wrap: anywhere; }
+      .detail { display: none; }
+      .calendar { padding: 8px 10px; }
+      .calhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+      .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+      .wd { font-size: 10.5px; color: var(--muted-fg); padding-bottom: 2px; }
+      .cday { position: relative; text-align: center; padding: 5px 0 7px; border-radius: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+      .cday:not(:disabled):hover { background: var(--track); }
+      .cday.used::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--sky); }
+      .cday.today { font-weight: 700; }
+      .cday.picked { background: color-mix(in srgb, var(--lavender) 55%, transparent); font-weight: 600; }
+      .picked-day { padding: 0 2px; }
+      .detail.shown { display: block; }
+      .dname { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .donut circle { fill: none; stroke-width: 6.5; }
+      .donut-track { stroke: var(--track); }
+      .donut-sum { min-width: 0; }
+      .hue-idle { background: var(--track); }
+      .link { font-size: 12px; color: var(--muted-fg); text-decoration: underline; text-underline-offset: 2px; margin-top: 6px; }
+      .today-card .legend { margin: 4px 0 2px; }
+      .flabel { flex: 1; min-width: 0; font-weight: 600; }
+      .hue-lavender { background: var(--lavender); } .hue-peach { background: var(--peach); }
+      .hue-sky { background: var(--sky); } .hue-aqua { background: var(--aqua); }
+      .hue-pink { background: var(--pink); } .hue-mint { background: var(--mint); }
+      .hue-sage { background: var(--sage); } .hue-coral { background: var(--coral); }
+    }
+.sug{border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:grid;gap:5px;margin-bottom:8px}#sc{display:flex;flex-direction:column}#sc>*{flex:none}#sc>.chat{flex:1 0 auto;min-height:0;width:100%}.pr,.lr{display:flex;align-items:center;border-radius:7px;position:relative}.pr .ni,.lr .li{flex:1;min-width:0;text-align:left}.pr .ib,.lr .pin{width:24px;height:24px;flex:none;opacity:0}.pr:hover .ib,.lr:hover .pin,.pr .ib:focus-visible,.lr .pin:focus-visible,.lr .pin[aria-pressed=true]{opacity:1}.lr .pin[aria-pressed=true]{color:var(--fg)}.lr:hover,.lr.on{background:var(--soft)}.lr.drag{opacity:.45}.lr.up::before,.lr.dn::after{content:'';position:absolute;left:6px;right:6px;height:2px;background:var(--pri)}.lr.up::before{top:-1px}.lr.dn::after{bottom:-1px}.src{border:1px solid var(--line);border-radius:10px;overflow:hidden}.src .cr{padding:8px 11px;gap:9px}.src .cr .g{flex:1;min-width:0}.fa{display:flex;justify-content:center;gap:8px;padding:16px}.fb{padding:11px;display:grid;gap:8px}.fb .row input{flex:1;min-width:0}.fl{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px}.fl .li{gap:8px;padding:5px 8px;font-size:12.5px}#ps:disabled{opacity:.4;cursor:default}.f label.dl{display:flex;gap:8px;align-items:center;padding:3px 0}.f label.dl input{width:auto;margin:0}.mm form>input{border:1px solid var(--line);border-radius:7px;padding:5px 10px;background:var(--bg);color:var(--fg);font:inherit}.wh{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;margin:-6px 0 14px}.tn{display:grid;gap:3px}.th{display:flex;gap:7px;align-items:center;width:100%;padding:5px 0;font-size:12px;text-align:left}.th .g{flex:1;min-width:0}.th .i{width:11px;height:11px;flex:none}.me2{background:var(--soft);border-radius:8px;padding:7px 10px;margin:2px 0 5px;font-size:12.5px}button.st{grid-template-columns:150px minmax(0,1fr) 62px 48px;width:100%;text-align:left;padding:2px 4px;border-radius:5px}button.st:hover,button.st[aria-expanded=true]{background:var(--hi)}.pn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;margin:3px 0 8px;display:grid;gap:8px;font-size:12.5px}.pn pre,.md{font:12px/1.6 'SF Mono',Menlo,monospace;background:var(--soft);border-radius:6px;padding:8px 10px;margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.md{margin-top:9px}[data-tower] h4{font-size:12.5px;margin:12px 0 4px}.pb{line-height:1.7}[data-tower] .tb{min-width:560px}.stabs{display:flex;gap:4px;padding:10px 20px 0}.lb{padding:12px 20px 0}.lb .sug{margin:0}.lb h3{margin-bottom:9px}.sr{text-align:left}.sr .g{min-width:0;flex:1}.path{font:11.5px "SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="app"><nav id="left" aria-label="주 메뉴"></nav><main><header></header><div id="view"></div></main><aside id="cost" aria-label="비용"></aside></div><div id="modal"></div><dialog id="dialog"></dialog><div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={folder:'<path d="M3 6h6l2 2h10v11H3z"/>',pin:'<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',board:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>',inbox:'<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>',bot:'<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v1M15 13v1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',cost:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.500c-1-1.500-6-1.500-6 .8s6 1.200 6 3.600-5 2.300-6 .6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="m9 6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',check:'<path d="m5 12 5 5 9-10"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>';
+const cols=[['todo','대기'],['plan','계획'],['build','진행'],['review','검토'],['done','완료']],lv=['','보고','제안','위임','확장 위임'];
+const projects=[{id:'shop',name:'Bookstore',pm:'keeper',level:2},{id:'game',name:'RPG Defence',pm:'game',level:3},{id:'map',name:'Weather Map',pm:'pixel',level:1},{id:'common',name:'공통',pm:'watch',level:1}];
+const B=(id,name,job,mgr,project,tool,soul,memory,skills,autos=[])=>({id,name,job,mgr,project,tool,soul,memory,skills,autos});
+const bots=[
+B('keeper','책지기','매니저',1,'shop','Codex','Bookstore의 목표와 우선순위를 관리해요.\n\n- 큰 일은 에픽으로 나누고, 한 MR로 끝나는 일은 태스크로 맡겨요.\n- 구현은 하지 않아요.\n- dev 이외의 환경 변경은 오너에게 올려요.','- API 서버 timeout은 호출 경로별로 다르게 봐요.\n- migration 번호는 매니저가 미리 배정해요.',['control-tower','plan-board','glab-status'],['평일 09:00 현황 정리','10분마다 멈춘 작업 확인']),
+B('gate','게이트','주문 API 구현',0,'shop','Claude Code','주문 API와 배포 설정을 수정해요.\n\n- 시작 전에 init-worktree 스킬로 작업 폴더를 만들어요.\n- 계획에 적힌 완료 조건을 모두 확인하고 끝내요.','- API 설정은 배포 설정과 함께 바꿔야 해요.',['dev-order','init-worktree','write-adr']),
+B('check','체크','코드 리뷰',0,'shop','Codex','다른 에이전트가 만든 MR을 독립적으로 검토해요.\n\n- 구현한 모델과 다른 모델을 써요.','- 재시도와 timeout을 함께 확인해요.',['code-review']),
+B('stage','스테이','staging QA',0,'shop','Codex','머지된 변경을 staging에서 확인해요.\n\n- 테스트로 확인한 것과 실제 환경에서 확인한 것을 나눠 적어요.','- 테스트 데이터는 확인 뒤 정리해요.',['staging-check']),
+B('game','게임장','매니저',1,'game','Claude Code','게임이 재미있어지는 순서로 작업을 정해요.','- 웹 버전을 먼저 완성해요.',['control-tower','plan-board'],['10분마다 멈춘 작업 확인']),
+B('boss','보스','전투 구현',0,'game','Codex','전투 규칙과 수치를 구현해요.\n\n- 수치를 바꾸면 시뮬레이션을 다시 실행해요.','- 전투 수치는 data 폴더에 있어요.',['combat-sim']),
+B('sprite','스프라이트','그래픽',0,'game','Claude Code','화면 효과와 애니메이션을 만들어요.','- 2D와 3D 화면을 모두 유지해요.',['render-check']),
+B('play','플레이','플레이 테스트',0,'game','Claude Code','브라우저에서 직접 플레이하고 불편한 점을 기록해요.','- 첫 5분 경험을 가장 먼저 봐요.',['browser-play']),
+B('pixel','픽셀','매니저',1,'map','Codex','지도 품질과 비용을 비교해 작업을 정해요.','- 큰 작업은 비용을 먼저 확인해요.',['control-tower'],['10분마다 멈춘 작업 확인']),
+B('tile','타일','지도 타일 생성',0,'map','Claude Code','지도 타일 생성 코드를 개선해요.','- 같은 입력으로 결과를 비교해요.',['load-bench']),
+B('watch','파수','전체 구조 점검',0,null,'Codex','모든 프로젝트의 구조와 중복을 살펴봐요.\n\n- 읽기만 하고, 필요한 일은 카드로 제안해요.','- 프로젝트마다 완료 기준이 달라요.',['repo-survey'],['매주 월요일 10:00 구조 점검'])];
+const E=(by,type,body,ago,title,s)=>({by,type,body,ago,title,s,v:type==='doc'?1:0});
+const C=(id,p,kind,parent,title,col,bot,goal,crit,thread=[],x={})=>({id,p,kind,parent,title,col,bot,goal,crit,thread,deps:[],appr:'me',...x});
+const cards=[
+C('m1','shop','epic',null,'대용량 내보내기를 안정적으로 처리하기','build','keeper','40초가 넘는 요청도 끊기지 않고, 과부하 때도 정상 요청을 보호해요.',[['40초 요청 30건이 모두 성공해요',0,'staging 부하 시험'],['과부하 때 정상 요청의 오류율이 1% 아래예요',0,'staging 부하 시험']],[E('me','comment','주문이 늘면 대용량 내보내기가 문제가 될 것 같아. 미리 정리하자.',190),E('keeper','doc','1. 재현 테스트를 먼저 만들어요.\n2. 호출 경로별 timeout을 정리해요.\n3. 요청 제한을 적용해요.\n4. 대시보드로 확인해요.\n\n2번과 3번은 같은 설정 파일을 고치므로 순서대로 머지해요.',170,'에픽 계획','s1'),E('me','decision','네 개로 나눠서 진행해. 머지는 내가 볼게.',165)]),
+C('c1','shop','task','m1','호출 경로별 timeout 정리','build','gate','가장 짧은 제한 시간을 찾고, 요청 유형별 기준을 적용해요.',[['호출 경로별 제한 시간을 문서로 남겨요',1,'문서 확인'],['대용량 내보내기는 streaming으로 처리돼요',0,'통합 테스트'],['독립 리뷰를 통과해요',0,'체크의 리뷰']],[E('gate','doc','프록시의 20초 제한이 가장 먼저 적용돼요.\n\n프록시 20초 · API 서버 40초 · DB 80초',36,'호출 경로 조사','s4'),E('gate','doc','1. 대용량 내보내기를 streaming으로 바꿔요.\n2. API 서버 제한을 요청 유형별로 나눠요.\n3. 통합 테스트로 40초 요청을 확인해요.',30,'구현 계획','s2'),E('keeper','decision','계획을 승인했어요. 기존 호출자의 응답 형식은 유지해 주세요.',27),E('gate','comment','첫 통합 테스트가 실패했어요. 재시도할 때 제한 시간이 초기화되는 문제여서 고치고 있어요.',12,null,'s2')],{deps:['c5'],appr:'keeper'}),
+C('c2','shop','task','m1','과부하 때 요청 제한하기','plan','gate','동시 요청이 늘어도 정상 요청이 처리되게 해요.',[['한도를 넘은 요청은 429를 받아요',0,'단위 테스트'],['정상 요청의 오류율이 1% 아래예요',0,'부하 시험']],[E('gate','doc','동시 요청 10개와 대기열 30개로 시작해요. 넘친 요청에는 429를 반환해요.\n\n대안: 서버마다 제한하면 구현은 쉽지만 전체 한도를 지킬 수 없어요.',13,'구현 계획','s5')],{deps:['c1']}),
+C('c3','shop','task','m1','오류율 대시보드 추가','review','check','오류 원인을 요청 단위로 확인할 수 있게 해요.',[['오류 종류별 그래프가 있어요',1,'화면 확인'],['CI와 리뷰를 통과해요',1,'MR 확인'],['staging에서 값이 보여요',0,'머지 뒤 스테이가 확인']],[E('check','doc','CI가 통과했고 리뷰 지적 2건을 모두 반영했어요. 실제 환경은 머지한 뒤 확인해요.',15,'검토 결과','s6')]),
+C('c4','shop','task',null,'도서 검색 개선','todo','gate','제목과 저자로 도서를 찾을 수 있게 해요.',[['이름 일부로 찾을 수 있어요',0,'화면 테스트']]),
+C('c14','shop','task',null,'배포 문서의 오래된 명령 고치기','build','gate','문서의 명령을 그대로 따라 해도 배포 준비가 끝나게 해요.',[['문서의 명령이 모두 실행돼요',1,'로컬 실행'],['링크가 모두 열려요',0,'링크 검사']],[E('me','comment','작은 일이라 에픽 없이 바로 진행해 줘.',22),E('gate','doc','1. 명령을 하나씩 실행해 봐요.\n2. 바뀐 옵션을 고쳐요.\n3. 링크를 검사해요.',19,'작업 계획','s14')],{appr:'keeper'}),
+C('c5','shop','task','m1','대용량 내보내기 재현 테스트','done','stage','40초 요청을 반복해서 재현해요.',[['같은 조건에서 5번 연속 재현돼요',1,'5회 실행']],[E('stage','doc','5번 모두 20초에서 연결이 끊겼어요.',140,'재현 결과')]),
+C('m2','game','epic',null,'첫 플레이 가능한 보스전','build','game','처음부터 끝까지 플레이할 수 있는 보스전을 만들어요.',[['처음 하는 사람이 5분 안에 보스전을 끝내요',0,'플레이 에이전트 테스트 3회']],[E('game','doc','공격 패턴과 예고 효과를 동시에 진행하고, 마지막에 플레이 테스트로 확인해요.',60,'에픽 계획','s7')]),
+C('c6','game','task','m2','보스 2단계 공격 패턴','build','boss','체력이 절반 이하일 때 새 공격을 사용해요.',[['새 공격 2종이 동작해요',1,'단위 테스트'],['평균 생존 시간이 40초 이상이에요',0,'시뮬레이션 200회']],[E('game','note','12분 동안 움직임이 없어서 작업을 이어가게 했어요.',9),E('boss','comment','돌진과 범위 공격을 추가했어요. 난이도별 생존 시간을 비교하고 있어요.',5,null,'s8')],{appr:'game'}),
+C('c7','game','task','m2','공격 예고 효과','build','sprite','피할 위치를 플레이어가 미리 알 수 있게 해요.',[['공격 1초 전에 예고가 보여요',0,'화면 녹화']]),
+C('c8','game','task','m2','보스 체력 표시','done','sprite','현재 단계와 체력을 화면에 표시해요.',[['단계가 바뀌면 표시도 바뀌어요',1,'화면 확인']]),
+C('c9','game','task',null,'협동 플레이 조사','todo','play','필요한 서버 구조와 비용을 비교해요.',[['선택지 3개를 비교해요',0,'문서 확인']]),
+C('m3','map','epic',null,'지도 타일 생성 개선','build','pixel','동시 처리량을 늘리고 배포 시간을 줄여요.',[['동시 요청 2개를 처리해요',0,'부하 시험']],[E('pixel','doc','의존성 이미지를 먼저 분리하고 동시 처리 한도를 실험해요.',80,'에픽 계획','s10')]),
+C('c10','map','task','m3','동시 생성 요청 늘리기','build','tile','메모리 한도 안에서 동시에 처리할 수를 정해요.',[['안전한 동시 요청 수를 정해요',0,'부하 시험']],[E('tile','comment','동시 요청 4개에서 서버 메모리가 부족했어요.',9,null,'s11')]),
+C('c12','map','task','m3','의존성 이미지 분리','review','tile','변경하지 않은 의존성을 다시 빌드하지 않게 해요.',[['코드만 바꾸면 5분 안에 빌드돼요',0,'CI 시간 비교']],[E('tile','comment','CI를 다시 실행했어요.',26,null,'s13')]),
+C('c13','common','task',null,'중복된 배포 스크립트 찾기','todo','watch','여러 프로젝트에 복사된 스크립트를 찾아요.',[['중복 목록과 합칠 위치를 제안해요',0,'문서 확인']])];
+let now=1800;const S=(id,card,bot,tool,title,state,parent,rel,steps,messages,usd=0,x={})=>({id,card,bot,tool,title,state,parent,rel,steps,messages,queue:[],usd,...x});
+const sessions=[
+S('s1','m1','keeper','Codex','에픽 지휘','running',null,null,[['thinking','작업 범위 분석',0,160],['tool','태스크 전달',160,210],['response','계획 정리',210,300],['tool','결과 확인',1260,1420],['thinking','남은 작업 판단',1700,null]],[['bot','네 개의 태스크로 나눴어요. 게이트가 timeout을 정리하고 있고, 체크는 대시보드 변경을 검토했어요.']],3.1),
+S('s2','c1','gate','Claude Code','timeout 구현','running','s1','지휘',[['thinking','호출 경로 파악',230,390],['tool','설정 파일 읽기',390,470],['tool','코드 수정',500,900],['error','테스트 실패',910,1010],['thinking','실패 원인 분석',1010,1130],['tool','코드 수정',1130,1480],['tool','통합 테스트',1500,null]],[['me','호출 경로별 제한 시간을 정리하고 구현해 줘.'],['bot','프록시의 20초 제한이 가장 먼저 적용돼요. 대용량 내보내기는 streaming으로 처리하도록 바꾸고 테스트하고 있어요.']],2.4),
+S('s4','c1','gate','Claude Code','기존 호출자 조사','idle','s2','서브에이전트',[['tool','호출자 검색',400,620],['response','조사 결과 정리',620,690]],[['bot','직접 호출하는 서비스 세 곳을 찾았어요.']],.3),
+S('s3','c1','check','Codex','변경 내용 리뷰','running','s1','리뷰',[['tool','변경 내용 읽기',1380,1540],['thinking','영향 범위 검토',1540,null]],[['bot','재시도할 때 전체 제한 시간이 늘어나는지 확인하고 있어요.']],.7),
+S('s5','c2','gate','Claude Code','요청 제한 계획','waiting','s1','지휘',[['thinking','선택지 비교',700,900],['response','계획 작성',900,1020],['waitstep','계획 승인 대기',1020,null]],[['bot','동시 요청 수와 대기열을 함께 제한하는 방법을 추천해요.']],.8),
+S('s6','c3','check','Codex','대시보드 검증','waiting','s1','지휘',[['tool','CI 결과 확인',600,860],['response','검토 결과 정리',860,940],['waitstep','머지 승인 대기',940,null]],[['bot','CI가 통과했고 남은 검토 의견이 없어요.']],.6),
+S('s14','c14','gate','Claude Code','문서 명령 수정','running',null,null,[['tool','문서 명령 실행',660,840],['thinking','바뀐 옵션 확인',840,960],['tool','문서 수정',960,1380],['tool','링크 검사',1560,null]],[['me','배포 문서에서 오래된 명령을 찾아 고쳐 줘.'],['bot','명령 6개 중 2개의 옵션이 바뀌어서 고쳤어요. 지금 링크를 검사하고 있어요.']],.5),
+S('s15','c14','gate','Claude Code','바뀐 옵션 조사','idle','s14','서브에이전트',[['tool','배포 설정 변경 기록 검색',850,930],['response','조사 결과 정리',930,955]],[['bot','옵션 두 개의 이름이 바뀌었어요.']],.1),
+S('s7','m2','game','Claude Code','에픽 지휘','idle',null,null,[['thinking','우선순위 결정',300,450],['tool','태스크 전달',450,500],['tool','멈춘 작업 재개',1240,1270]],[['bot','공격 패턴과 예고 효과를 동시에 진행하고 있어요.']],1.2),
+S('s8','c6','boss','Codex','공격 패턴 구현','running','s7','지휘',[['tool','전투 코드 읽기',520,560],['tool','공격 패턴 추가',1270,1500],['tool','시뮬레이션 실행',1500,null]],[['bot','난이도별 생존 시간을 비교하고 있어요.']],1.1),
+S('s9','c7','sprite','Claude Code','예고 효과 구현','waiting','s7','지휘',[['tool','렌더러 수정',560,1100],['waitstep','답변 대기',1100,null]],[['bot','공격 예고를 바닥 표시로 할까요, 캐릭터 동작으로 할까요?']],.9),
+S('s10','m3','pixel','Codex','에픽 지휘','idle',null,null,[['response','다음 작업 정리',500,640]],[['bot','동시 처리 실험 결과를 기다리고 있어요.']],.5),
+S('s11','c10','tile','Claude Code','동시 처리 실험','failed','s10','지휘',[['tool','실험 코드 작성',650,1000],['tool','동시 생성 실험',1000,1250],['error','서버 메모리 부족',1250,1280]],[['bot','동시 요청 4개에서 서버 메모리가 부족했어요.']],1.0),
+S('s13','c12','tile','Claude Code','의존성 분리','idle','s10','지휘',[['tool','Dockerfile 분리',0,180],['tool','CI 다시 실행',180,240]],[['bot','CI를 다시 실행했어요.']],.6)];
+sessions.push(S('x1',null,'ext','Codex','도서 검색 조건 정리','running',null,null,[['tool','화면 코드 읽기',1300,1500],['thinking','검색 조건 비교',1500,null]],[['me','도서를 저자로도 찾게 하려면 어디를 바꿔야 해?'],['bot','목록 API와 화면을 확인하고 있어요.']],.4,{ext:1,p:'shop',sug:'c4',why:'브랜치 이름에 카드 번호가 있어요'}),S('x2',null,'ext','Claude Code','보스 난이도 수치 상담','idle',null,null,[['response','수치 제안',900,1000]],[['bot','2단계 체력을 15% 낮추는 방법을 제안했어요.']],.3,{ext:1,p:'game',sug:'c6',why:'이 카드의 worktree에서 실행했어요'}),S('x3',null,'ext','Codex','서버 비용 확인','idle',null,null,[['tool','사용량 조회',300,420]],[['bot','이번 주 서버 사용량을 정리했어요.']],0,{ext:1,p:'map'}));
+let requests=[
+{id:'r1',s:'s5',c:'c2',kind:'계획 승인',title:'요청 제한 방식을 결정해 주세요',body:'추천: 동시 요청 10개와 대기열 30개로 시작해요. 넘친 요청에는 429를 반환해요.',impact:'승인 전에는 구현을 시작할 수 없어요.',wait:13,yes:'계획 승인'},
+{id:'r2',s:'s6',c:'c3',kind:'머지 승인',title:'오류율 대시보드를 머지할까요?',body:'추천: 머지. CI가 통과했고 독립 리뷰에서 남은 지적이 없어요.',impact:'staging 확인이 기다리고 있어요.',wait:14,yes:'머지 승인'},
+{id:'r3',s:'s9',c:'c7',kind:'질문',title:'공격 예고를 어떤 방식으로 보여줄까요?',body:'추천: 바닥 표시. 화면이 복잡해도 피할 위치를 알아보기 쉬워요.',impact:'효과 구현이 멈춰 있어요.',wait:11,yes:'바닥 표시로 진행',no:'캐릭터 동작으로'},
+{id:'r4',s:'s11',c:'c10',kind:'장애',title:'서버 메모리가 부족해 실험이 멈췄어요',body:'추천: 동시 요청을 2개로 줄여 다시 실행해요.',impact:'동시 처리 한도를 정할 수 없어요.',wait:8,yes:'2개로 다시 실행',no:'작업 보류'}];
+const by=(xs,id)=>xs.find(x=>x.id===id),EXT={id:'ext',name:'직접 실행',job:'다른 앱에서 시작',project:null,skills:[],autos:[]},bot=id=>id==='ext'?EXT:by(bots,id),free=()=>sessions.filter(s=>s.ext&&!s.card&&!s.hide),card=id=>by(cards,id),ses=id=>by(sessions,id),proj=id=>by(projects,id),kids=id=>cards.filter(c=>c.parent===id),cs=id=>sessions.filter(s=>s.card===id),mine=()=>requests.filter(r=>!r.manager).sort((a,b)=>b.wait-a.wait),reqs=c=>mine().filter(r=>r.c===c.id);
+const names={running:'실행 중',waiting:'답변 대기',idle:'대기',failed:'오류',interrupted:'중단됨',stalled:'멈춤'},cur=s=>s.steps.at(-1)?.[1]||'시작 준비',mins=n=>n<60?'방금':Math.floor(n/60)+'분',lastAt=s=>{const x=s.steps.at(-1);return x?x[3]??now:now};
+// 사람을 기다리는 것도, 앞선 카드를 기다리는 것도 아닌데 움직이지 않는 카드를 찾아요.
+const quiet=c=>{const ss=cs(c.id);return ['build','review'].includes(c.col)&&c.kind==='task'&&ss.length&&!requests.some(r=>r.c===c.id)&&!ss.some(s=>['running','waiting','failed','interrupted'].includes(s.state))&&!c.deps.some(d=>card(d).col!=='done')?Math.min(...ss.map(s=>now-lastAt(s))):0},stalled=c=>quiet(c)>=600;
+const HUE={keeper:['#cfe3f5','#2f4a63'],gate:['#d8ecdf','#315c45'],check:['#e6def6','#54427d'],stage:['#dcebcf','#48602c'],game:['#fbdfe6','#7c3a50'],boss:['#f8e3c9','#7a4e1f'],sprite:['#d5eef0','#2a6167'],play:['#f4dcf0','#6d3a66'],pixel:['#fdeeb9','#6e5a12'],tile:['#e3e3e3','#444'],watch:['#d9ddf7','#39437c']};
+const av=(id,n=26)=>{if(id==='me')return '<span class="pm" style="width:'+n+'px;height:'+n+'px">나</span>';const c=HUE[id]||['#dfe8e8','#3d5555'];return '<svg class="av" width="'+n+'" height="'+n+'" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="'+c[0]+'"/><path d="M6 32c0-15 3-22 10-22s10 7 10 22z" fill="'+c[1]+'"/><ellipse cx="16" cy="25" rx="6.500" ry="8.500" fill="#fff"/><circle cx="12.700" cy="16" r="2.100" fill="#fff"/><circle cx="19.300" cy="16" r="2.100" fill="#fff"/><circle cx="13" cy="16.200" r="1" fill="#111"/><circle cx="19" cy="16.200" r="1" fill="#111"/><path d="M14 19h4l-2 2.600z" fill="#f0a132"/></svg>'},who=id=>id==='me'?'나':bot(id).name;
+let planT='view',openSt=null,openTn=new Map(),openMo=new Set(),sf='all',sTab='chat',costHtml='',hot='',view='board',filter='all',project='all',modal=null,chatS=null,selS='s1',botT='soul',cost=false,openS=new Set(['s2']),openD=new Set(),openM=new Set(),done=[];
+// 화면을 다시 그려도 점멸 주기가 처음으로 돌아가지 않게 해요.
+const beat=()=>'style="animation-delay:-'+Math.round(performance.now()%2800)+'ms"';
+const seg=s=>s.steps.map(x=>{const a=Math.max(now-1800,x[2]),b=x[3]??now;return b<=now-1800?'':'<i class="'+x[0]+'" title="'+esc(x[1])+'" style="left:'+(a-now+1800)/18+'%;width:'+Math.max(.5,(b-a)/18)+'%"></i>'}).join('');
+const btns=r=>'<div class="acts"><button class="btn pri" data-yes="'+r.id+'">'+esc(r.yes)+'</button><button class="btn" data-no="'+r.id+'">'+esc(r.no||'수정 요청')+'</button>'+(r.kind==='질문'?'<button class="btn" data-dele="'+r.id+'">매니저에게 맡기기</button>':'')+'</div>';
+const tone=c=>stalled(c)||cs(c.id).some(s=>['failed','interrupted'].includes(s.state))?'bad':reqs(c).length?'alert':c.col;
+function state(c){const r=reqs(c)[0],ss=cs(c.id),run=ss.find(s=>s.state==='running');if(r)return '<span class="cnt '+(r.kind==='장애'?'bad':'')+'">'+(r.kind==='장애'?'오류 · 답변 필요':r.kind+(r.kind==='질문'?' · 답변 필요':' 대기'))+'</span>';if(requests.some(r=>r.c===c.id))return '<span class="sm mut">매니저가 결정 중</span>';if(stalled(c))return '<span class="cnt bad">'+mins(quiet(c))+'째 멈춤</span>';if(ss.some(s=>s.state==='interrupted'))return '<span class="cnt bad">중단됨</span>';if(run)return '<span class="row sm mut"><i class="dot running"></i><span class="el">'+esc(cur(run))+'</span></span>';const d=c.deps.find(d=>card(d).col!=='done');return d&&c.col!=='done'?'<span class="sm mut el">“'+esc(card(d).title)+'” 기다리는 중</span>':''}
+function cardHtml(c){const ss=cs(c.id),q=reqs(c).length,m=c.parent&&card(c.parent),st=state(c),ok=c.crit.filter(x=>x[1]).length;return '<button class="card '+(q?'ask':stalled(c)?'bad':'')+'" '+(q?beat():'')+' data-card="'+c.id+'">'+'<span class="xs mut el">'+(m?esc(m.title):c.kind==='epic'?'에픽':c.kind==='task'?'단독 태스크':'크기 정하는 중')+'</span>'+'<b>'+esc(c.title)+'</b>'+(st?'<span class="row">'+st+'</span>':'')+(ss.length&&c.col!=='done'?'<span class="strip">'+ss.map(seg).join('')+'</span>':'')+'<span class="row xs mut">'+av(c.bot,16)+'<span class="el">'+esc(who(c.bot))+'</span><span class="sp">'+(c.crit.length?'조건 '+ok+'/'+c.crit.length:'')+(c.crit.length&&ss.length?' · ':'')+(ss.length?'세션 '+ss.length:'')+'</span></span></button>'}
+const segs=m=>'<span class="seg" aria-label="태스크 '+kids(m.id).filter(c=>c.col==='done').length+'/'+kids(m.id).length+' 완료">'+kids(m.id).map(c=>'<i class="'+tone(c)+'" title="'+esc(c.title)+'"></i>').join('')+'</span>';
+function board(){const ok=c=>filter==='all'||filter==='req'&&reqs(c).length||filter==='run'&&cs(c.id).some(s=>s.state==='running')||filter==='stop'&&tone(c)==='bad';return '<div class="board"><div class="cols colh">'+cols.map(x=>'<span>'+x[1]+'</span>').join('')+'</div>'+projects.filter(p=>project==='all'||p.id===project).map(p=>{const ts=cards.filter(c=>c.p===p.id&&(c.kind!=='epic'||c.col==='plan')&&ok(c)),ms=cards.filter(c=>c.p===p.id&&c.kind==='epic'&&c.col!=='plan');return '<section class="lane" data-lane="'+p.id+'"><div class="lh"><b>'+esc(p.name)+'</b><button class="row sm mut" data-bot="'+p.pm+'">'+av(p.pm,18)+esc(who(p.pm))+(p.id==='common'?' · 전체 구조 점검':' · '+lv[p.level])+'</button>'+(p.id==='common'?'':'<button class="lnk sm" data-projset="'+p.id+'">폴더 '+p.dirs.length+'</button>')+'</div>'+(ms.length?'<div class="epics">'+ms.map(m=>{const q=reqs(m).length;return '<button class="mis '+(q?'ask':'')+'" '+(q?beat():'')+' data-card="'+m.id+'">'+ic('flag')+'<b class="el">'+esc(m.title)+'</b>'+segs(m)+'<span class="sm mut">'+kids(m.id).filter(c=>c.col==='done').length+'/'+kids(m.id).length+'</span>'+(cs(m.id).some(s=>s.state==='running')?'<i class="dot running" title="지휘 세션 실행 중"></i>':'')+'</button>'}).join('')+'</div>':'')+'<div class="cols">'+cols.map(x=>'<div data-col="'+x[0]+'">'+ts.filter(c=>c.col===x[0]).map(cardHtml).join('')+'</div>').join('')+'</div></section>'}).join('')+'</div>'}
+function inbox(){const st=cards.filter(stalled);return '<div class="page">'+(mine().map(r=>{const c=card(r.c);return '<article class="req"><div class="row sm mut"><span class="cnt '+(r.kind==='장애'?'bad':'')+'">'+r.kind+'</span>'+esc(proj(c.p).name)+' · '+esc(who(ses(r.s).bot))+'<span class="sp">'+r.wait+'분 기다림</span></div><h2>'+esc(r.title)+'</h2><p>'+esc(r.body)+'</p><p class="sm mut">'+esc(r.impact)+' <button class="lnk" data-card="'+c.id+'">'+esc(c.title)+'</button></p>'+btns(r)+'</article>'}).join('')||'<div class="empty">지금 답할 요청이 없어요</div>')+(st.length?'<div class="gl" style="padding-left:0">멈춘 작업</div>'+st.map(c=>'<article class="req"><div class="row"><b>'+esc(c.title)+'</b><span class="cnt bad">'+mins(quiet(c))+'째 멈춤</span></div><p class="mut">답변을 기다리는 요청이 없는데 세션이 움직이지 않아요.</p><div class="acts"><button class="btn pri" data-wake="'+c.id+'">이어서 진행</button><button class="btn" data-card="'+c.id+'">카드 열기</button></div></article>').join(''):'')+(done.length?'<div class="gl" style="padding-left:0">최근 처리</div>'+done.slice(-6).reverse().map(x=>'<p class="mut" style="padding:3px 0">'+esc(x)+'</p>').join(''):'')+'</div>'}
+const taskTable=(l,p)=>'<div class="tx"><table class="tb"><thead><tr><th>태스크</th><th>단계</th><th>담당</th><th>지금</th><th>완료 조건</th><th>먼저 끝나야 할 일</th></tr></thead><tbody>'+l.map(c=>'<tr data-card="'+c.id+'" tabindex="0"><td><b style="font-weight:500">'+esc(c.title)+'</b>'+(p?' <span class="xs mut">'+esc(proj(c.p).name)+'</span>':'')+'</td><td>'+cols.find(x=>x[0]===c.col)[1]+'</td><td><span class="row">'+av(c.bot,18)+esc(who(c.bot))+'</span></td><td>'+(state(c)||'<span class="mut">'+(c.col==='done'?'완료':'시작 전')+'</span>')+'</td><td>'+c.crit.filter(x=>x[1]).length+'/'+c.crit.length+'</td><td class="mut">'+(c.deps.map(d=>esc(card(d).title)).join(', ')||'없음')+'</td></tr>').join('')+'</tbody></table></div>';
+// 에픽에 속하지 않고 아직 끝나지 않은 태스크예요. 많이 진행된 것부터 보여줘요.
+const solo=()=>cards.filter(c=>c.kind==='task'&&!c.parent&&c.col!=='done').sort((a,b)=>cols.findIndex(x=>x[0]===b.col)-cols.findIndex(x=>x[0]===a.col));
+function epics(){return '<div class="mwrap">'+cards.filter(c=>c.kind==='epic').map(m=>{const s=cs(m.id)[0];return '<section><div class="mhead">'+ic('flag')+'<button data-card="'+m.id+'"><h2>'+esc(m.title)+'</h2></button>'+segs(m)+'<span class="sm mut">'+esc(proj(m.p).name)+'</span><span class="sp"></span>'+(s?'<button class="row sm mut" data-ses="'+s.id+'">'+av(m.bot,18)+esc(who(m.bot))+' 지휘 세션 <i class="dot '+s.state+'"></i></button>':'')+'</div>'+taskTable(kids(m.id))+'</section>'}).join('')+(solo().length?'<section data-solo><div class="mhead"><h2>에픽 없는 태스크</h2><span class="sm mut">'+solo().length+'</span></div>'+taskTable(solo(),1)+'</section>':'')+'</div>'}
+const bst=b=>{const a=sessions.filter(s=>s.bot===b.id).map(s=>s.state);return ['failed','interrupted','waiting','running'].find(x=>a.includes(x))||'idle'},botC=b=>'<button class="bot" data-bot="'+b.id+'">'+av(b.id,34)+'<span class="g"><span class="row"><b class="el">'+esc(b.name)+'</b><i class="dot sp '+bst(b)+'" title="'+names[bst(b)]+'"></i></span><span class="sm mut el" style="display:block">'+esc(b.job)+'</span><span class="xs mut">'+b.tool+' · 세션 '+sessions.filter(s=>s.bot===b.id).length+'</span></span></button>';
+function botsV(){return '<div class="org">'+projects.filter(p=>p.id!=='common').map(p=>'<section><div class="gl" style="padding:0 0 7px">'+esc(p.name)+'</div><div class="team">'+botC(bot(p.pm))+'<span class="conn"></span><div class="kids bl">'+bots.filter(b=>b.project===p.id&&!b.mgr).map(botC).join('')+'</div></div></section>').join('')+'<section><div class="gl" style="padding:0 0 7px">프로젝트에 속하지 않은 에이전트</div><div class="bl">'+bots.filter(b=>!b.project).map(botC).join('')+'</div></section></div>'}
+const opts=p=>'<option value="">카드 고르기</option>'+cards.filter(c=>c.p===p&&c.col!=='done').map(c=>'<option value="'+c.id+'">'+esc(c.title)+'</option>').join('');
+function linkBox(s){return '<div class="sug"><b>카드에 연결 안 된 세션이에요</b>'+(s.sug?'<div class="sm">추천: '+esc(card(s.sug).title)+' <span class="mut">· '+esc(s.why)+'</span></div>':'<div class="sm mut">확실한 연결 근거가 없어요</div>')+'<div class="row wrap">'+(s.sug?'<button class="btn pri" data-link="'+s.id+':'+s.sug+'">추천대로 연결</button>':'')+'<select style="width:auto" class="btn" data-pickcard="'+s.id+'" aria-label="'+esc(s.title)+'에 연결할 카드">'+opts(s.p)+'</select><button class="btn" data-mkcard="'+s.id+'">새 태스크로 만들기</button><button class="btn" data-hide="'+s.id+'">연결하지 않기</button></div></div>'}
+const sp=s=>s.card?card(s.card).p:s.p||bot(s.bot).project||'common',asks=s=>mine().some(r=>r.s===s.id),sIn=()=>sessions.filter(s=>project==='all'||sp(s)===project),sOk={all:()=>true,req:asks,run:s=>s.state==='running',free:s=>!s.card};
+function sesV(){const l=sIn().filter(sOk[sf]),s=l.find(x=>x.id===selS)||l[0];if(s)selS=s.id;return '<div class="split"><div class="sl">'+(sesGroups(l)||'<div class="empty">조건에 맞는 세션이 없어요</div>')+'</div><div id="sc">'+(s?'<div class="stabs">'+[['chat','대화'],['time','Run Timeline']].map(x=>'<button class="chip" data-stab="'+x[0]+'" aria-pressed="'+(sTab===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+(!s.card&&s.ext&&!s.hide?'<div class="lb">'+linkBox(s)+'</div>':'')+(sTab==='chat'?chat(s):'<div class="lb"><h3>'+esc(s.title)+'</h3>'+steps(s)+legend()+'</div>'):'')+'</div></div>'}
+function sesList(c){const row=s=>'<button class="li sr" data-talk="'+s.id+'"><i class="dot '+s.state+'"></i><span class="g"><span class="row"><b class="el">'+esc(s.title)+'</b><span class="tag">'+relOf(s)+'</span>'+(asks(s)?'<span class="cnt">답변 필요</span>':'')+'</span><span class="xs mut el" style="display:block">'+esc(who(s.bot)+' · '+s.tool+' · '+(s.state==='running'?cur(s):names[s.state]))+'</span></span><span class="sm mut">$'+s.usd.toFixed(2)+'</span></button>',ks=kids(c.id).filter(k=>cs(k.id).length),n=cs(c.id).length+ks.reduce((a,k)=>a+cs(k.id).length,0),f=free().filter(s=>s.p===c.p);return n||f.length?'<section class="sec" data-seslist><h3>연결된 세션 '+n+'</h3>'+cs(c.id).map(row).join('')+ks.map(k=>'<div class="gr"><button class="lnk" data-card="'+k.id+'">'+esc(k.title)+'</button></div>'+cs(k.id).map(row).join('')).join('')+(f.length?'<select class="btn" style="width:auto;margin-top:7px" data-attach="'+c.id+'" aria-label="기존 세션 연결"><option value="">기존 세션 연결</option>'+f.map(s=>'<option value="'+s.id+'">'+esc(s.title)+'</option>').join('')+'</select>':'')+'</section>':''}
+function chat(s){const r=mine().find(r=>r.s===s.id);return '<div class="chat"><div class="row sm mut" style="margin-bottom:14px">'+av(s.bot,22)+'<b style="color:var(--fg)">'+esc(who(s.bot))+'</b>'+s.tool+' · '+names[s.state]+(s.card&&!modal?'<button class="lnk" data-card="'+s.card+'">'+esc(card(s.card).title)+'</button>':'')+'<span class="sp"></span>'+(s.ext?'<span class="tag">외부 세션</span>':s.state==='running'?'<button class="btn" data-stop="'+s.id+'">중단</button>':s.state==='interrupted'?'<button class="btn" data-resume="'+s.id+'">재개</button>':'')+'</div>'+where(s)+'<div class="msgs">'+s.messages.map(m=>'<div class="pre '+(m[0]==='me'?'me':'')+'">'+esc(m[1])+'</div>').join('')+s.queue.map(q=>'<div class="me mut">대기 중 · '+esc(q)+'</div>').join('')+(s.state==='running'?'<div class="row mut"><i class="dot running"></i>'+esc(cur(s))+'</div>':'')+(r?'<div class="note am"><b>'+esc(r.title)+'</b><span>'+esc(r.body)+'</span>'+btns(r)+'</div>':'')+'</div>'+(s.ext?'<div class="note"><span>다른 앱에서 시작한 세션이라 기록만 볼 수 있어요.</span>'+(s.state==='running'?'<span class="mut">실행이 끝나면 이 앱에서 이어받을 수 있어요.</span>':'<div><button class="btn" data-adopt="'+s.id+'">이 앱에서 이어받기</button></div>')+'</div></div>':'<form class="box" data-chat="'+s.id+'"><textarea name="text" data-keep="chat-'+s.id+'" aria-label="메시지" placeholder="'+(s.state==='running'?'진행 중인 작업에 추가로 지시하기':'메시지 보내기')+'"></textarea><div class="row"><span class="xs mut">시작할 때의 에이전트 설정으로 실행 중</span><button class="btn pri sp">보내기</button></div></form></div>')}
+const relOf=s=>s.ext?'외부':s.rel==='지휘'?'워커':s.rel||(s.card?{epic:'지휘',task:'작업'}[card(s.card).kind]||'계획':'대화');
+function rows(ss,d0=0){const out=[],walk=(s,d)=>{const o=openS.has(s.id);out.push('<button class="tr" data-exp="'+s.id+'" aria-expanded="'+o+'"><span class="row" style="padding-left:'+d*14+'px"><svg class="i chev" viewBox="0 0 24 24">'+P[o?'down':'chev']+'</svg><i class="dot '+s.state+'"></i><span class="el">'+esc(s.title)+'</span><span class="tag">'+relOf(s)+'</span></span><span class="trk">'+seg(s)+'</span></button>');if(o){out.push(steps(s,18+d*14))}ss.filter(x=>x.parent===s.id).forEach(x=>walk(x,d+1))};ss.filter(s=>!ss.some(x=>x.id===s.parent)).forEach(s=>walk(s,d0));return out.join('')}
+const legend=()=>'<div class="leg">'+[['thinking','생각'],['tool','도구'],['response','응답'],['waitstep','대기'],['error','실패']].map(x=>'<span><i class="'+x[0]+'"></i>'+x[1]+'</span>').join('')+'</div>';
+function tl(c){let h='';if(c.kind==='epic')h=rows(cs(c.id))+kids(c.id).filter(k=>cs(k.id).length).map(k=>'<div class="gr"><button class="lnk" data-card="'+k.id+'">'+esc(k.title)+'</button></div>'+rows(cs(k.id),1)).join('');else{const root=c.parent&&cs(c.id).length?cs(c.parent)[0]:null;h=rows([...(root?[root]:[]),...cs(c.id)])}return h?'<div class="axis"><span>30분 전</span><span>15분 전</span><span>지금</span></div>'+h+legend()+'':'<div class="note"><span class="mut">아직 시작한 세션이 없어요.</span><div><button class="btn pri" data-start="'+c.id+'">'+esc(who(c.bot))+'에게 맡기기</button></div></div>'}
+const T={doc:'문서',comment:'',decision:'결정',note:'자동 기록'};
+function thread(c){return c.thread.map((e,i)=>{const k=c.id+'-'+i,o=openD.has(k);return '<div class="en">'+av(e.by)+'<div><div class="row sm"><b>'+esc(who(e.by))+'</b><span class="mut">'+(e.by==='me'?'사람':esc(bot(e.by).job))+(T[e.type]?' · '+T[e.type]:'')+' · '+(e.ago<1?'방금':e.ago<60?Math.floor(e.ago)+'분 전':Math.floor(e.ago/60)+'시간 전')+'</span>'+(e.s?'<button class="lnk sp" data-talk="'+e.s+'">작성한 세션</button>':'')+'</div>'+(e.type==='doc'?'<div class="doc"><button data-doc="'+k+'" aria-expanded="'+o+'">'+ic('file')+'<b>'+esc(e.title)+'</b><span class="xs mut">v'+e.v+'</span><span class="sp mut">'+ic(o?'down':'chev')+'</span></button>'+(o?'<div class="pre">'+esc(e.body)+'</div>':'')+'</div>':'<div class="bd pre">'+esc(e.body)+'</div>')+'</div></div>'}).join('')+'<form class="box" data-thread="'+c.id+'"><textarea name="text" data-keep="th-'+c.id+'" aria-label="댓글" placeholder="이 카드에 의견이나 맥락 남기기"></textarea><div class="row"><button class="btn sp">남기기</button></div></form>'}
+const rel=(l,xs)=>xs.length?'<div class="sm mut" style="margin-top:6px">'+l+'</div>'+xs.map(c=>'<button class="li" style="padding:4px 0" data-card="'+c.id+'"><i class="dot '+({done:'running'}[c.col]||'')+'"></i><span class="el">'+esc(c.title)+'</span></button>').join(''):'';
+function cardM(c){const r=reqs(c)[0],ps=[...new Set([c.bot,...cs(c.id).map(s=>s.bot)])].filter(b=>b!=='ext'),next=cards.filter(x=>x.deps.includes(c.id)),s=chatS&&ses(chatS);return '<div class="mh"><div class="row sm mut"><span class="tag">'+(c.kind==='epic'?'에픽':c.kind==='task'?c.parent?'태스크':'단독 태스크':'크기 정하는 중')+'</span>'+esc(proj(c.p).name)+(c.parent?' / <button class="lnk" data-card="'+c.parent+'">'+esc(card(c.parent).title)+'</button>':'')+'<button class="ib sp" data-act="close" aria-label="닫기">'+ic('x')+'</button></div><h2>'+esc(c.title)+'</h2><p class="mut">'+esc(c.goal)+'</p></div><div class="mb"><div class="mm">'+(s?'<button class="row mut" data-act="back">'+ic('back')+'카드로 돌아가기</button>'+chat(s):(r?'<div class="note am sec"><b>'+esc(r.title)+'</b><span>'+esc(r.body)+'</span>'+btns(r)+'</div>':stalled(c)?'<div class="note sec"><b>'+mins(quiet(c))+' 동안 움직임이 없어요</b><span class="mut">답변을 기다리는 요청은 없어요.</span><div><button class="btn pri" data-wake="'+c.id+'">이어서 진행</button></div></div>':'')+(c.kind==='epic'?tower(c):'')+sesList(c)+'<section class="sec"><h3>Run Timeline</h3>'+tl(c)+'</section><section class="sec"><h3>스레드</h3>'+thread(c)+'</section>')+'</div><aside class="ms"><section><h3>완료 조건</h3>'+(c.crit.map(x=>'<div class="ck"><span class="bx '+(x[1]?'ok':'')+'">'+(x[1]?ic('check'):'')+'</span><span>'+esc(x[0])+'<br><span class="sm mut">'+esc(x[2])+'</span></span></div>').join('')||'<p class="mut">계획하면서 정해요</p>')+'</section><section><h3>진행</h3><div class="row"><span class="tag">'+cols.find(x=>x[0]===c.col)[1]+'</span>'+(state(c)||'')+'</div><p class="sm mut" style="margin-top:7px">계획 승인: '+esc(who(c.appr))+'</p></section><section><h3>참여한 에이전트</h3>'+ps.map(b=>'<button class="li" style="padding:4px 0" data-bot="'+b+'">'+av(b,22)+'<span>'+esc(who(b))+'<br><span class="xs mut">'+esc(bot(b).job)+'</span></span></button>').join('')+'</section>'+(c.parent||c.deps.length||next.length||kids(c.id).length?'<section><h3>관계</h3>'+rel('속한 에픽',c.parent?[card(c.parent)]:[])+rel('하위 태스크',kids(c.id))+rel('먼저 끝나야 할 일',c.deps.map(card))+rel('이 일을 기다리는 카드',next)+'</section>':'')+(c.kind==='task'&&!['done'].includes(c.col)?'<section><button class="btn" data-promote="'+c.id+'">에픽으로 키우기</button></section>':'')+'</aside></div>'}
+const home=b=>b.project?'.agents/agents/'+b.id+'/':'~/.agents/agents/'+b.id+'/';
+function botM(b){const p=b.project&&proj(b.project),ss=sessions.filter(s=>s.bot===b.id),tabs=[['soul','지침'],['memory','메모리'],['skills','스킬'],['auto','자동화']].concat(b.mgr?[['level','결정 범위']]:[]);if(!tabs.some(t=>t[0]===botT))botT='soul';const body={soul:()=>'<form data-save="'+b.id+':soul"><textarea class="ed" name="text" data-keep="soul-'+b.id+'" rows="12" aria-label="지침">'+esc(b.soul)+'</textarea><div class="row" style="margin-top:9px"><button class="btn pri">저장</button><span class="sm mut">새로 시작하는 세션부터 적용돼요</span></div></form>',memory:()=>'<form data-save="'+b.id+':memory"><textarea class="ed" name="text" data-keep="mem-'+b.id+'" rows="12" aria-label="메모리">'+esc(b.memory)+'</textarea><div style="margin-top:9px"><button class="btn pri">저장</button></div></form>',skills:()=>b.skills.map(s=>'<div class="cr">'+ic('file')+'<b style="font-weight:500">'+esc(s)+'</b><span class="sp sm mut">'+(['control-tower','plan-board','dev-order','code-review','glab-status'].includes(s)?'공용':'프로젝트')+'</span></div>').join('')||'<p class="mut">연결한 스킬이 없어요</p>',auto:()=>b.autos.map(a=>'<div class="cr">'+esc(a)+'</div>').join('')||'<p class="mut">등록한 자동화가 없어요</p>',level:()=>['모든 결정을 나에게 올려요','추천안을 붙이고 결정은 내가 해요','조건을 충족한 계획과 질문을 직접 결정하고 멈춘 작업을 이어가요','허용한 저장소에서 검증된 MR을 머지해요'].map((x,i)=>'<label class="row" style="padding:7px 0;align-items:start"><input type="radio" name="level" data-level="'+p.id+'" value="'+(i+1)+'" '+(p.level===i+1?'checked':'')+'><span><b>'+lv[i+1]+'</b><br><span class="mut">'+x+'</span></span></label>').join('')+'<p class="sm mut">운영 배포, 데이터 삭제, 권한 변경은 항상 내가 결정해요.</p>'}[botT]();return '<div class="mh"><div class="row">'+av(b.id,38)+'<div><h2>'+esc(b.name)+'</h2><span class="mut">'+esc(b.job)+' · '+esc(p?p.name:'프로젝트 없음')+'</span></div><button class="ib sp" data-act="close" aria-label="닫기">'+ic('x')+'</button></div></div><div class="mb"><div class="mm"><div class="tabs">'+tabs.map(t=>'<button class="chip" data-bt="'+t[0]+'" aria-pressed="'+(botT===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+(botT==='soul'||botT==='memory'?'<p class="path mut" style="margin-bottom:7px">'+home(b)+(botT==='soul'?'AGENT.md':'MEMORY.md')+'</p>':'')+body+'</div><aside class="ms"><section><h3>실행 도구</h3><p>'+b.tool+'</p></section><section><h3>저장 위치</h3><p>'+esc(p?p.name+' 저장소':'내 Mac')+'</p><p class="path mut">'+home(b)+'</p>'+(p?b.dirty?'<div class="row" style="margin-top:7px"><span class="cnt">커밋 안 된 변경</span><button class="btn" data-commit="'+b.id+'">커밋</button></div>':'<p class="sm mut" style="margin-top:4px">모두 커밋됨</p>':'')+'</section><section><h3>세션 '+ss.length+'</h3>'+ss.map(s=>'<button class="li" style="padding:4px 0" data-ses="'+s.id+'"><i class="dot '+s.state+'"></i><span class="el">'+esc(s.card?card(s.card).title:s.title)+'</span></button>').join('')+'<button class="btn" style="margin-top:8px" data-newses="'+b.id+'">새 세션</button></section></aside></div>'}
+const Cost=(()=>{
+// Pure rendering for the cost panel: snapshot in, markup out. Tested in Node.
+
+const HUES = ['sky', 'lavender', 'mint', 'peach', 'pink', 'aqua', 'sage', 'coral']
+
+const PERIODS = [
+  ['today', '오늘'],
+  ['yesterday', '어제'],
+  ['week', '7일'],
+  ['all', '최근 14일'],
+  ['date', '날짜별']
+]
+
+function escape(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function usd(value) {
+  if (value >= 1000) return '$' + Math.round(value).toLocaleString('en-US')
+  if (value >= 100) return '$' + value.toFixed(0)
+  if (value >= 10) return '$' + value.toFixed(1)
+  return '$' + value.toFixed(2)
+}
+
+function krw(value, rate) {
+  if (!rate) return ''
+  const won = value * rate
+  if (won >= 10000) return '₩' + (won / 10000).toFixed(won >= 1000000 ? 0 : 1) + '만'
+  return '₩' + Math.round(won).toLocaleString('ko-KR')
+}
+
+function ago(at, now) {
+  const seconds = Math.max(0, Math.round((now - at) / 1000))
+  if (seconds < 60) return seconds + '초 전'
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return minutes + '분 전'
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return hours + '시간 전'
+  return Math.round(hours / 24) + '일 전'
+}
+
+function compact(value) {
+  if (value >= 1e9) return (value / 1e9).toFixed(1) + 'B'
+  if (value >= 1e6) return (value / 1e6).toFixed(1) + 'M'
+  if (value >= 1e3) return (value / 1e3).toFixed(1) + 'k'
+  return String(value)
+}
+
+/** A session without a title reads as its folder and a short id. */
+function nameOf(session) {
+  if (session.title) return session.title
+  const folder = session.cwd ? session.cwd.replace(/\/+$/, '').split('/').pop() : null
+  return (folder ? folder + ' · ' : '') + session.id.slice(0, 8)
+}
+
+/** codex · gpt-6.2-sol · medium */
+function runOf(session) {
+  return [session.agent, session.model, session.effort].filter(Boolean).join(' · ')
+}
+
+function amount(value, rate, big) {
+  const won = krw(value, rate)
+  return '<span class="amount' + (big ? ' big' : '') + '">' + usd(value) + '</span>' + (won ? '<span class="won">' + won + '</span>' : '')
+}
+
+/** A stable hue per model so the bar and the list match. */
+function hueOf(models) {
+  const map = {}
+  models.forEach((model, index) => {
+    map[model.model] = HUES[index % HUES.length]
+  })
+  return map
+}
+
+/** The share of a part, as a percent with one decimal. */
+function share(part, total) {
+  return total ? ((part / total) * 100).toFixed(1) + '%' : '0%'
+}
+
+/**
+ * A 100% stacked bar: the full width is the total, each model a segment sized by its share, with a
+ * 2px gap between segments. Hovering a segment names the model, its cost and share.
+ */
+/** What the session bars add up: cost, tokens (input with cache, plus output) or the user's turns. */
+const MEASURES = [
+  ['usd', '비용'],
+  ['tokens', '토큰'],
+  ['turns', '대화']
+]
+
+const measureOf = (name) => (MEASURES.some(([key]) => key === name) ? name : 'usd')
+
+/** One value in a measure: $2.40, 12.3M 토큰, 대화 4. */
+function figure(value, measure) {
+  if (measure === 'tokens') return compact(value) + ' 토큰'
+  if (measure === 'turns') return '대화 ' + value.toLocaleString('en-US')
+  return usd(value)
+}
+
+/**
+ * A 100% stacked bar: the full width is the total, each model a segment sized by its share of the
+ * measure, with a 2px gap between segments. Hovering a segment names the model, its value and share.
+ */
+function modelBar(models, total, hues, label = '모델별 비용 비율', measure = 'usd') {
+  const parts = models.filter((model) => (model[measure] ?? 0) > 0)
+  if (!total || !parts.length) return '<div class="stack empty" aria-hidden="true"></div>'
+  const segments = parts
+    .map((model) => {
+      const value = model[measure]
+      const tip = model.model + ' ' + figure(value, measure) + ' (' + share(value, total) + ')'
+      return '<span class="seg hue-' + (hues[model.model] ?? 'idle') + '" style="flex-grow:' + (value / total * 100).toFixed(6) + '" title="' + escape(tip) + '"></span>'
+    })
+    .join('')
+  const summary = parts.map((model) => model.model + ' ' + share(model[measure], total)).join(', ')
+  return '<div class="stack" role="img" aria-label="' + escape(label + ': ' + summary) + '">' + segments + '</div>'
+}
+
+/** Every model with its colour, in the same order the bars stack them. */
+function legend(models, hues) {
+  if (!models.length) return ''
+  return (
+    '<div class="legend">' +
+    models.map((model) => '<span class="key"><span class="dot hue-' + (hues[model.model] ?? 'idle') + '"></span>' + escape(model.model) + '</span>').join('') +
+    '</div>'
+  )
+}
+
+
+/** 대화 12 · 요청 340 */
+function countsOf(item) {
+  const parts = []
+  if (item.turns) parts.push('대화 ' + item.turns.toLocaleString('en-US'))
+  if (item.requests) parts.push('요청 ' + item.requests.toLocaleString('en-US'))
+  return parts.join(' · ')
+}
+
+function cacheHit({ input, cached }) {
+  return input > 0 && Number.isFinite(cached) ? '캐시 히트 ' + Math.round(cached / input * 100) + '%' : ''
+}
+
+function sumCache(models) {
+  return models.reduce((sum, model) => {
+    sum.input += model.input ?? 0
+    sum.cached += model.cached ?? 0
+    return sum
+  }, { input: 0, cached: 0 })
+}
+
+const details = (...parts) => parts.filter(Boolean).join(' · ')
+
+const sumSavings = (models) => models.reduce((sum, model) => sum + (model.cacheSavingsUsd ?? 0), 0)
+
+function cacheSavings(value, cost, rate, showSmall = false) {
+  const magnitude = Math.abs(value)
+  if (!Number.isFinite(magnitude) || magnitude === 0 || (!showSmall && magnitude < 0.005)) return ''
+  const won = krw(magnitude, rate)
+  const baseline = cost + value
+  const percent = Number.isFinite(baseline) && baseline > 0 ? ' · ' + share(magnitude, baseline) : ''
+  return '캐시로 ' + (showSmall ? turnMoney(magnitude) : usd(magnitude)) + (won ? ' (' + won + ')' : '') + percent + (value > 0 ? ' 절감' : ' 추가 비용')
+}
+
+/** The legend with each model's amount, for a single total such as today. */
+function amountLegend(models, hues) {
+  const parts = models.filter((model) => model.usd > 0 || (model.requests ?? 0) > 0)
+  if (!parts.length) return ''
+  return '<div class="legend">' + parts.map((model) => '<span class="key"><span class="dot hue-' + (hues[model.model] ?? 'idle') + '"></span>' + escape(model.model) + ' <b>' + usd(model.usd) + '</b></span>').join('') + '</div>'
+}
+
+function current(snapshot, now) {
+  const session = snapshot.current
+  const rate = snapshot.rate?.krw
+  if (!snapshot.workspace) return '<section class="block"><h2>이 세션</h2><p class="note">선택한 작업공간이 없어요.</p></section>'
+  if (!session) {
+    return '<section class="block"><h2>이 세션</h2><p class="note">' + escape(snapshot.workspace.name) + '에서 기록된 세션이 없어요.</p></section>'
+  }
+  let html = '<section class="block current"><h2>이 세션</h2>'
+  html += '<div class="title">' + escape(nameOf(session)) + '</div>'
+  html += '<div class="figure">' + amount(session.usd, rate, true) + '</div>'
+  const meta = [runOf(session), '세션 전체 · 오늘 ' + usd(session.today)]
+  if (session.subagents) meta.push('서브에이전트 ' + session.subagents)
+  if (session.lastAt) meta.push(ago(session.lastAt, now))
+  html += '<div class="meta">' + escape(meta.join(' · ')) + '</div>'
+  if (session.how === 'newest') html += '<div class="meta">이 프로젝트에서 가장 최근에 활동한 세션이에요.</div>'
+  return html + '</section>'
+}
+
+function today(snapshot, hues, now) {
+  const period = snapshot.periods.today
+  const rate = snapshot.rate?.krw
+  const entry = (snapshot.days ?? []).find((day) => day.day === snapshot.day)
+  let html = '<section class="block today-card"><div class="fline"><span class="flabel">오늘 ' + escape(snapshot.day.slice(5).replace('-', '/')) + '</span>' + amount(period.usd, rate, true) + '</div>'
+  html += modelBar(period.byModel, period.usd, hues, '오늘 모델별 비율')
+  html += amountLegend(period.byModel, hues)
+  const savings = cacheSavings(sumSavings(period.byModel), period.usd, rate)
+  if (savings) html += '<div class="meta">' + escape(savings) + '</div>'
+  const meta = [entry ? countsOf(entry) : '', snapshot.rate ? '환율 ₩' + Math.round(snapshot.rate.krw).toLocaleString('ko-KR') : '환율을 아직 받지 못했어요', '갱신 ' + ago(snapshot.generatedAt, now)]
+  return html + '<div class="meta">' + escape(meta.filter(Boolean).join(' · ')) + '</div></section>'
+}
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
+const VISIBLE_DAYS = 5
+
+function dayLabel(key) {
+  const [, month, date] = key.split('-')
+  return Number(month) + '/' + Number(date)
+}
+
+function dayName(key, todayKey) {
+  if (key === todayKey) return '오늘'
+  return dayLabel(key) + ' (' + WEEKDAYS[new Date(key + 'T00:00:00Z').getUTCDay()] + ')'
+}
+
+/** A donut of the models' shares, 2 units of gap between slices, starting at 12 o'clock. */
+function donut(models, total, hues, label) {
+  const parts = models.filter((model) => model.usd > 0)
+  const ring = '<circle class="donut-track" cx="21" cy="21" r="15.915" />'
+  if (!total || !parts.length) return '<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="' + escape(label) + ': 사용 없음">' + ring + '</svg>'
+  const gap = parts.length > 1 ? 1 : 0
+  let start = 0
+  const slices = parts
+    .map((model) => {
+      const length = (model.usd / total) * 100
+      const shown = Math.max(length - gap, 0.4)
+      const slice = '<circle class="slice" data-model="' + escape(model.model) + '" cx="21" cy="21" r="15.915" stroke="var(--' + (hues[model.model] ?? 'track') + ')" stroke-dasharray="' + shown.toFixed(3) + ' ' + (100 - shown).toFixed(3) + '" stroke-dashoffset="' + (25 - start).toFixed(3) + '"><title>' + escape(model.model + ' ' + usd(model.usd) + ' (' + share(model.usd, total) + ')') + '</title></circle>'
+      start += length
+      return slice
+    })
+    .join('')
+  const summary = parts.map((model) => model.model + ' ' + share(model.usd, total)).join(', ')
+  return '<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="' + escape(label + ': ' + summary) + '">' + ring + slices + '</svg>'
+}
+
+/** The window of VISIBLE_DAYS days ending at ui.dayEnd (an index into days; defaults to today). */
+function dayWindow(days, ui) {
+  const last = days.length - 1
+  const end = Math.min(last, Math.max(Math.min(VISIBLE_DAYS, days.length) - 1, Number.isInteger(ui.dayEnd) ? ui.dayEnd : last))
+  return { start: Math.max(0, end - VISIBLE_DAYS + 1), end, last }
+}
+
+/** Five days at a time, stacked by model; a picked day opens its model donut. */
+function daily(snapshot, hues, ui) {
+  const days = snapshot.days ?? []
+  if (!days.length) return '<p class="note">날짜별 기록이 없어요.</p>'
+  const rate = snapshot.rate?.krw
+  const { start, end, last } = dayWindow(days, ui)
+  const shown = days.slice(start, end + 1)
+  const picked = shown.find((entry) => entry.day === ui.day) ?? shown[shown.length - 1]
+  const max = Math.max(...shown.map((entry) => entry.usd), 0.01)
+  const total = days.reduce((sum, entry) => sum + entry.usd, 0)
+  const active = days.filter((entry) => entry.usd > 0)
+  const order = snapshot.periods.all.byModel.map((model) => model.model)
+  const hasUsage = (model) => model.usd > 0 || (model.requests ?? 0) > 0
+
+  let html = '<section class="block"><h2>날짜별 · 전체 세션 합계</h2>'
+  html += '<div class="fline"><span class="flabel">최근 ' + days.length + '일</span>' + amount(total, rate, false) + '</div>'
+  if (active.length) html += '<div class="meta">하루 평균 ' + usd(total / active.length) + ' (사용한 ' + active.length + '일 기준)</div>'
+  const used = new Set(shown.flatMap((entry) => entry.byModel.filter(hasUsage).map((model) => model.model)))
+  html += '<div class="daynav"><button class="nav" data-shift="-1" aria-label="이전 날짜"' + (start === 0 ? ' disabled' : '') + '>‹</button>'
+  html += '<span class="range">' + dayLabel(shown[0].day) + ' – ' + dayLabel(shown[shown.length - 1].day) + '</span>'
+  html += '<button class="nav" data-shift="1" aria-label="다음 날짜"' + (end === last ? ' disabled' : '') + '>›</button></div>'
+  html += '<div class="chart" role="group" aria-label="하루 비용, 모델별로 쌓음. 날짜를 누르면 모델별 도넛이 열려요">'
+  for (const entry of shown) {
+    const height = (entry.usd / max) * 100
+    const parts = entry.byModel.filter((model) => model.usd > 0).sort((a, b) => order.indexOf(a.model) - order.indexOf(b.model))
+    const segments = parts
+      .map((model) => '<span class="hue-' + (hues[model.model] ?? 'idle') + '" style="flex-grow:' + model.usd.toFixed(6) + '" title="' + escape(dayLabel(entry.day) + ' ' + model.model + ' ' + usd(model.usd) + ' (' + share(model.usd, entry.usd) + ')') + '"></span>')
+      .join('')
+    const classes = ['col', entry.day === snapshot.day ? 'today' : '', entry === picked ? 'picked' : ''].filter(Boolean).join(' ')
+    html += '<button class="' + classes + '" data-day="' + entry.day + '" aria-pressed="' + (entry === picked) + '" title="' + escape(dayName(entry.day, snapshot.day) + ' ' + usd(entry.usd)) + '">'
+    html += '<span class="value">' + (entry.usd ? usd(entry.usd) : '') + '</span>'
+    html += '<span class="bar" style="height:' + height.toFixed(1) + '%">' + segments + '</span>'
+    html += '<span class="tick">' + (entry.day === snapshot.day ? '오늘' : dayLabel(entry.day)) + '</span></button>'
+  }
+  html += '</div>'
+  html += legend(snapshot.periods.all.byModel.filter((model) => used.has(model.model)), hues)
+  html += '</section>'
+
+  html += '<section class="block"><h2>' + escape(dayName(picked.day, snapshot.day)) + ' · 모델별</h2>'
+  html += '<div class="donut-wrap">' + donut(picked.byModel, picked.usd, hues, dayName(picked.day, snapshot.day) + ' 모델별 비율')
+  // The whole day shows by default; hovering a slice swaps in that model's figures.
+  html += '<div class="donut-sum"><div class="detail shown" data-detail="">' + amount(picked.usd, rate, true) + '<div class="meta">' + escape(details(countsOf(picked), cacheHit(sumCache(picked.byModel)), cacheSavings(sumSavings(picked.byModel), picked.usd, rate)) || '사용 없음') + '</div></div>'
+  for (const model of picked.byModel.filter(hasUsage)) {
+    html += '<div class="detail" data-detail="' + escape(model.model) + '"><div class="dname"><span class="dot hue-' + (hues[model.model] ?? 'idle') + '"></span>' + escape(model.model) + ' <span class="share">' + share(model.usd, picked.usd) + '</span></div>'
+    html += amount(model.usd, rate, true)
+    const meta = details('대화 ' + (model.turns ?? 0).toLocaleString('en-US'), '토큰 ' + compact(model.tokens ?? 0), '요청 ' + (model.requests ?? 0).toLocaleString('en-US'), cacheHit(model), cacheSavings(model.cacheSavingsUsd, model.usd, rate))
+    html += '<div class="meta">' + escape(meta) + '</div></div>'
+  }
+  html += '</div></div>'
+  html += '<div class="rows">'
+  for (const model of picked.byModel.filter(hasUsage)) {
+    const meta = details(share(model.usd, picked.usd), '요청 ' + model.requests.toLocaleString('en-US'), cacheHit(model))
+    html += '<div class="mrow pick" data-model="' + escape(model.model) + '"><span class="dot hue-' + (hues[model.model] ?? 'idle') + '"></span><span class="mname">' + escape(model.model) + ' <span class="share">' + escape(meta) + '</span></span>' + amount(model.usd, rate, false) + '</div>'
+  }
+  return html + '</div></section>'
+}
+
+function periodTabs(key) {
+  return '<nav class="tabs small" aria-label="기간">' + PERIODS.map(([name, text]) => '<button data-period="' + name + '" aria-pressed="' + (name === key) + '">' + text + '</button>').join('') + '</nav>'
+}
+
+/**
+ * A month calendar for picking one day. Days outside what was read are disabled; days with use get
+ * a dot. ui.month (YYYY-MM) is the month shown, else the picked day's, else today's.
+ */
+function calendar(snapshot, ui) {
+  const days = snapshot.days ?? []
+  const used = new Map(days.map((entry) => [entry.day, entry.usd]))
+  const first = days[0]?.day ?? snapshot.day
+  const month = /^\d{4}-\d{2}$/.test(ui.month ?? '') ? ui.month : (ui.date ?? snapshot.day).slice(0, 7)
+  const [year, mon] = month.split('-').map(Number)
+  const start = new Date(Date.UTC(year, mon - 1, 1))
+  const count = new Date(Date.UTC(year, mon, 0)).getUTCDate()
+  const shift = (delta) => new Date(Date.UTC(year, mon - 1 + delta, 1)).toISOString().slice(0, 7)
+  const canBack = shift(-1) >= first.slice(0, 7)
+  const canNext = shift(1) <= snapshot.day.slice(0, 7)
+  let html = '<section class="block calendar"><div class="calhead">'
+  html += '<button class="nav" data-month="' + shift(-1) + '" aria-label="이전 달"' + (canBack ? '' : ' disabled') + '>‹</button>'
+  html += '<span class="range">' + year + '년 ' + mon + '월</span>'
+  html += '<button class="nav" data-month="' + shift(1) + '" aria-label="다음 달"' + (canNext ? '' : ' disabled') + '>›</button></div>'
+  html += '<div class="calgrid" role="grid">' + WEEKDAYS.map((name) => '<span class="wd">' + name + '</span>').join('')
+  for (let blank = 0; blank < start.getUTCDay(); blank++) html += '<span></span>'
+  for (let date = 1; date <= count; date++) {
+    const key = month + '-' + String(date).padStart(2, '0')
+    const inRange = key >= first && key <= snapshot.day
+    const spent = used.get(key) ?? 0
+    const classes = ['cday', key === ui.date ? 'picked' : '', key === snapshot.day ? 'today' : '', spent > 0 ? 'used' : ''].filter(Boolean).join(' ')
+    const tip = inRange ? dayLabel(key) + ' ' + usd(spent) : '읽어 둔 범위(최근 14일) 밖이에요'
+    html += '<button class="' + classes + '" data-date="' + key + '" aria-pressed="' + (key === ui.date) + '" title="' + escape(tip) + '"' + (inRange ? '' : ' disabled') + '>' + date + '</button>'
+  }
+  return html + '</div></section>'
+}
+
+function switcher(label, data, current) {
+  return '<span class="switch"><span class="switch-label">' + label + '</span><nav class="segmented" aria-label="' + label + '">' + MEASURES.map(([key, text]) => '<button data-' + data + '="' + key + '" aria-pressed="' + (key === current) + '">' + text + '</button>').join('') + '</nav></span>'
+}
+
+const PER_PROJECT = 3
+
+/** Sessions grouped by project, biggest project first, each with its model bar and counts. */
+/** The headline figure of a row: cost with won, or a count with its unit. */
+function headline(value, measure, rate) {
+  if (measure === 'usd') return amount(value, rate, false)
+  if (measure === 'tokens') return '<span class="amount">' + compact(value) + '</span><span class="won">토큰</span>'
+  return '<span class="amount">' + value.toLocaleString('en-US') + '</span><span class="won">대화</span>'
+}
+
+const turnTime = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const turnMoney = (value) => value > 0 && value < 0.01 ? unitCost(value) : usd(value)
+
+function turnDetails({ data, error, limit }, rate) {
+  if (error) return '<div class="turns meta" role="status">턴별 사용량을 불러오지 못했어요. 세션을 접었다 다시 열어 주세요.</div>'
+  if (!data) return '<div class="turns meta" role="status">턴별 사용량을 불러오는 중…</div>'
+  const { turns, unassigned } = data
+  const modelLine = (model) => '<div class="sline meta turn-model"><span class="turn-model-name">' + (model.subagent === undefined ? '' : '↳ 서브에이전트 ' + escape(model.subagent) + ' · ') + escape(details(model.model, model.effort)) + '</span><span>' + details('요청 ' + model.requests.toLocaleString('ko-KR'), model.priced ? turnMoney(model.usd) : '단가 없음') + '</span></div>'
+  const row = (label, models, total, requests, empty, prompt) => {
+    const price = models.some((model) => model.priced) ? details(turnMoney(total), krw(total, rate)) + (models.some((model) => !model.priced) ? ' (일부만)' : '') : models.length ? '단가 없음' : '—'
+    const knownSavings = models.filter((model) => model.cacheSavingsUsd !== undefined).length
+    const savings = knownSavings ? (cacheSavings(sumSavings(models), total, rate, true) || '캐시 절감 $0.00') + (knownSavings < models.length ? ' (단가 확인분)' : '') : ''
+    const meta = details('요청 ' + requests.toLocaleString('ko-KR'), cacheHit(sumCache(models)), savings)
+    const preview = prompt === undefined ? '' : '<div class="turn-prompt' + (prompt ? '' : ' meta') + '">' + escape(prompt || '입력 미리보기 없음') + '</div>'
+    return '<div class="turn"><div class="sline"><span class="flabel">' + label + '</span><span class="amount">' + escape(price) + '</span></div>' + preview + '<div class="meta">' + escape(meta) + '</div>' + (models.length ? models.map(modelLine).join('') : '<div class="meta">' + empty + '</div>') + '</div>'
+  }
+  let html = '<div class="turns"><h2>대화 턴별 추정 비용</h2>'
+  if (!turns.length) html += '<p class="note">연결된 대화 턴이 없어요.</p>'
+  for (const turn of turns.slice(0, limit)) {
+    html += row(escape(turnTime.format(turn.at)), turn.models, turn.usd, turn.requests, '기록된 모델 요청 없음', turn.promptPreview ?? '')
+  }
+  if (turns.length > limit) html += '<button class="link" data-more-turns>이전 대화 더 보기 (' + (turns.length - limit).toLocaleString('ko-KR') + '개 남음)</button>'
+  if (unassigned.length) {
+    html += row('턴 미분류', unassigned, unassigned.reduce((sum, model) => sum + model.usd, 0), unassigned.reduce((sum, model) => sum + model.requests, 0))
+    html += '<p class="note">어느 턴에 속했는지 기록이 남아 있지 않은 요청이에요.</p>'
+  }
+  return html + '</div>'
+}
+
+/** Sessions grouped by project, biggest project first in the chosen measure, each with its model bar and counts. */
+function sessions(snapshot, period, hues, ui, now) {
+  const list = period.sessions
+  if (!list.length) return ''
+  const rate = snapshot.rate?.krw
+  const measure = measureOf(ui.measure)
+  const valueOf = (item) => item[measure] ?? 0
+  // Order stays put while the measure changes, so rows can be compared; it changes only with ui.sort.
+  const sort = measureOf(ui.sort)
+  const rank = (a, b) => (b[sort] ?? 0) - (a[sort] ?? 0) || b.usd - a.usd
+  const groups = new Map()
+  for (const session of list) {
+    const name = session.project ?? '(폴더 없음)'
+    const group = groups.get(name) ?? { name, usd: 0, tokens: 0, turns: 0, requests: 0, sessions: [], models: new Map() }
+    for (const key of ['usd', 'tokens', 'turns', 'requests']) group[key] += session[key] ?? 0
+    group.sessions.push(session)
+    for (const model of session.byModel ?? []) {
+      const entry = group.models.get(model.model) ?? { model: model.model, usd: 0, tokens: 0, turns: 0, input: 0, cached: 0 }
+      for (const key of ['usd', 'tokens', 'turns', 'input', 'cached']) entry[key] += model[key] ?? 0
+      group.models.set(model.model, entry)
+    }
+    groups.set(name, group)
+  }
+  const open = new Set(ui.openProjects ?? [])
+  const unit = MEASURES.find(([key]) => key === measure)[1]
+  let html = ''
+  const used = snapshot.periods.all.byModel.filter((model) => list.some((session) => (session.byModel ?? []).some((part) => part.model === model.model && (part[measure] ?? 0) > 0)))
+  html += legend(used, hues)
+  if (measure === 'turns') html += '<p class="note">대화는 그 대화에서 처음 답한 모델로 세요. 서브에이전트에게 준 지시는 대화로 세지 않아요.</p>'
+  for (const group of [...groups.values()].sort(rank)) {
+    const models = [...group.models.values()].sort((a, b) => valueOf(b) - valueOf(a))
+    html += '<section class="block project"><div class="sline"><span class="pname">' + escape(group.name) + '</span>' + headline(valueOf(group), measure, rate) + '</div>'
+    html += modelBar(models, valueOf(group), hues, group.name + ' 모델별 ' + unit + ' 비율', measure)
+    const counts = measure === 'usd' ? countsOf(group) : [usd(group.usd), measure === 'turns' ? compact(group.tokens) + ' 토큰' : countsOf(group)].join(' · ')
+    const savings = group.sessions.reduce((sum, session) => sum + sumSavings(session.byModel ?? []), 0)
+    html += '<div class="meta">' + escape(details('세션 ' + group.sessions.length, counts, cacheHit(sumCache(models)), cacheSavings(savings, group.usd, rate))) + '</div><div class="rows">'
+    const ordered = [...group.sessions].sort(rank)
+    const shown = open.has(group.name) ? ordered : ordered.slice(0, PER_PROJECT)
+    for (const session of shown) {
+      const mine = snapshot.current && snapshot.current.agent === session.agent && snapshot.current.id === session.id
+      const expanded = ui.openSession?.agent === session.agent && ui.openSession?.id === session.id
+      html += '<div class="srow' + (mine ? ' mine' : '') + '">'
+      html += '<button type="button" class="sline session-toggle" data-session="' + escape(session.id) + '" data-agent="' + escape(session.agent) + '" aria-expanded="' + expanded + '"><span class="chevron" aria-hidden="true">' + (expanded ? '▾' : '▸') + '</span><span class="sname">' + escape(nameOf(session)) + '</span>' + headline(valueOf(session), measure, rate) + '</button>'
+      html += modelBar(session.byModel ?? [], valueOf(session), hues, nameOf(session) + ' 모델별 ' + unit + ' 비율', measure)
+      const whole = ui.period !== 'all' && session.total > session.usd + 0.005 ? '세션 전체 ' + usd(session.total) : null
+      const others = measure === 'usd' ? [countsOf(session), whole] : measure === 'tokens' ? [usd(session.usd), countsOf(session)] : [usd(session.usd), compact(session.tokens ?? 0) + ' 토큰', session.requests ? '요청 ' + session.requests.toLocaleString('en-US') : null]
+      const rest = details(...others, cacheHit(sumCache(session.byModel ?? [])), session.subagents ? '서브에이전트 ' + session.subagents : null, ago(session.lastAt, now))
+      html += '<div class="meta"><span class="run">' + escape(runOf(session)) + '</span> · ' + escape(rest) + '</div>'
+      if (expanded) html += turnDetails(ui.openSession, rate)
+      html += '</div>'
+    }
+    html += '</div>'
+    if (group.sessions.length > shown.length) html += '<button class="link" data-project="' + escape(group.name) + '">나머지 ' + (group.sessions.length - shown.length) + '개 보기</button>'
+    html += '</section>'
+  }
+  return html
+}
+
+/** Small unit costs keep two significant digits: $0.0021. */
+function unitCost(value) {
+  return value >= 0.01 ? usd(value) : '$' + value.toPrecision(2)
+}
+
+const listRate = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 6 })
+
+function models(snapshot, period, hues) {
+  const list = period.byModel
+  if (!list.length) return ''
+  const rate = snapshot.rate?.krw
+  let html = '<section class="block">' + modelBar(list, period.usd, hues, '기간 전체 모델별 비율') + '<div class="rows">'
+  for (const model of list) {
+    html += '<div class="mrow"><span class="dot hue-' + (hues[model.model] ?? 'idle') + '"></span><span class="mname">' + escape(model.model) + (model.priced ? '' : ' <em>단가 없음</em>') + ' <span class="share">' + share(model.usd, period.usd) + '</span></span>' + amount(model.usd, rate, false) + '</div>'
+    const tokenCount = model.tokens.input + model.tokens.output
+    const eachRequest = model.priced && model.requests ? '요청당 ' + unitCost(model.usd / model.requests) : ''
+    const eachMillion = model.priced && tokenCount > 0 ? '100만 토큰당 ' + unitCost(model.usd / tokenCount * 1_000_000) : ''
+    const averages = details(eachRequest, eachMillion)
+    html += '<div class="meta indent">' + details('요청 ' + (model.requests ?? 0).toLocaleString('en-US'), averages && '사용 평균(추정): ' + averages) + '</div>'
+    if (model.listRates) {
+      const { input, cached, output } = model.listRates
+      html += '<div class="meta indent">공식 기본 단가(100만 토큰당): ' + details('입력 ' + listRate.format(input), '캐시 읽기 ' + listRate.format(cached), '출력 ' + listRate.format(output)) + '</div>'
+    }
+    html += '<div class="meta indent">' + escape(details('입력 ' + compact(model.tokens.input), cacheHit(model.tokens), '출력 ' + compact(model.tokens.output), cacheSavings(model.cacheSavingsUsd, model.usd, rate))) + '</div>'
+  }
+  return html + '</div></section>'
+}
+
+const TABS = [
+  ['days', '날짜별'],
+  ['sessions', '세션별'],
+  ['models', '모델별'],
+  ['cards', '카드별']
+]
+
+/** ui: { tab, period, date, month, dayCost, measure, sort, dayEnd, day, openProjects } */
+function render(snapshot, ui, now = Date.now()) {
+  // A worker from an older version may still answer with another shape while Orca reloads it.
+  if (!snapshot || !snapshot.periods) return '<main class="body"><p class="note">불러오는 중…</p></main>'
+  const tab = TABS.some(([name]) => name === ui.tab) ? ui.tab : 'days'
+  const key = PERIODS.some(([name]) => name === ui.period) ? ui.period : 'today'
+  // A picked day is fetched from the worker into ui.dayCost; until then the panel says it is loading.
+  const dated = key === 'date' && ui.date && ui.dayCost?.day === ui.date ? ui.dayCost.period : null
+  const empty = { usd: 0, byModel: [], sessions: [] }
+  const period = (key === 'date' ? dated : snapshot.periods[key]) ?? empty
+  const label = key === 'date' ? (ui.date ? dayName(ui.date, snapshot.day) : '고른 날짜에') : PERIODS.find(([name]) => name === key)[1]
+  const hues = hueOf(snapshot.periods.all.byModel)
+  let body = '<header><h1>비용</h1><button class="ghost" data-act="cost">닫기</button></header>'
+  if (snapshot.error) body += '<div class="alert">' + escape(snapshot.error) + '</div>'
+  body += current(snapshot, now)
+  body += today(snapshot, hues, now)
+  body += '<nav class="tabs main" aria-label="보기">' + TABS.map(([name, text]) => '<button data-tab="' + name + '" aria-pressed="' + (name === tab) + '">' + text + '</button>').join('') + '</nav>'
+  if (tab === 'days') body += daily(snapshot, hues, ui)
+  else {
+    body += '<div class="toolbar">' + periodTabs(key) + '</div>'
+    if (tab === 'sessions') body += '<div class="toolbar switches">' + switcher('표시', 'measure', measureOf(ui.measure)) + switcher('정렬', 'sort', measureOf(ui.sort)) + '</div>'
+    if (key === 'date') {
+      body += calendar(snapshot, ui)
+      if (ui.date && !dated) body += '<p class="note">' + escape(label) + ' 기록을 불러오는 중…</p>'
+      else if (!ui.date) body += '<p class="note">캘린더에서 날짜를 골라 주세요.</p>'
+      else if (dated) body += '<div class="fline picked-day"><span class="flabel">' + escape(label) + '</span>' + amount(dated.usd, snapshot.rate?.krw, false) + '</div>'
+    }
+    if (!period.sessions.length && (key !== 'date' || dated)) body += '<p class="note">' + escape(label) + ' 기록된 사용량이 없어요.</p>'
+    body += tab === 'cards' ? cardCosts(period, hues, snapshot.rate?.krw) : tab === 'sessions' ? sessions(snapshot, period, hues, ui, now) : models(snapshot, period, hues)
+  }
+  if (snapshot.unpriced.length) body += '<p class="note">단가가 없어 0으로 센 모델: ' + escape(snapshot.unpriced.join(', ')) + '</p>'
+  if (tab === 'models' && period.byModel.length) body += '<p class="note">사용 평균은 선택한 기간의 추정 비용을 기준으로 계산해요. 100만 토큰당 평균은 입력(캐시 포함)과 출력을 합쳐 계산해요. 공식 기본 단가는 공급사의 표준 API 요율로, 집계에 쓰는 단가나 실제 청구액과 다를 수 있어요.</p>'
+  body += '<p class="note">API 정가로 환산한 값이에요. 캐시 절감액과 절감률은 단가가 있는 모델의 캐시 미적용 예상 총비용과 비교해요. 실제 청구나 9router 같은 다른 도구와 금액이 다를 수 있어요. 대화는 사용자가 보낸 요청, 요청은 모델 API 호출 수예요. 최근 14일 안에 활동한 세션만 읽어요.' + (snapshot.rate ? ' 환율 출처 ' + escape(snapshot.rate.source) + '.' : '') + '</p>'
+  return '<main class="body">' + body + '</main>'
+}
+
+
+return {render,dayWindow,usd,krw,modelBar}})();
+
+// Usage Cost 플러그인과 같은 형식의 예시 사용 기록이에요.
+const RATE={'gpt-6.2-sol':[2,10,.1],'claude-opus-5.5':[4,20,.2],'claude-sonnet-5.6':[2,10,.1],'gemini-4-neon':[3,15,.15],'deepseek-v4.1-flash':[0,0,0]},DAY='2026-12-29',T0=new Date(DAY+'T15:00:00').getTime(),dk=n=>new Date(Date.UTC(2026,11,29-n)).toISOString().slice(0,10);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const log=[
+['codex','a1','대용량 내보내기 작업 조율','Bookstore','m1','gpt-6.2-sol','medium',{0:4,1:3},0],['claude','a2','timeout 구현','Bookstore','c1','claude-opus-5.5','medium',{0:5},1],['codex','a3','변경 내용 리뷰','Bookstore','c1','gemini-4-neon','medium',{0:2},0],['claude','a4','요청 제한 계획','Bookstore','c2','claude-opus-5.5','medium',{0:2},0],['codex','a5','대시보드 검증','Bookstore','c3','gpt-6.2-sol','low',{0:2,1:2},0],['codex','a6','도서 검색 조건 정리','Bookstore','x1','gpt-6.2-sol','medium',{0:2},0],['codex','a7','대용량 내보내기 재현 테스트','Bookstore','c5','deepseek-v4.1-flash','low',{1:4,2:2},0],
+['claude','b1','보스전 작업 조율','RPG Defence','m2','claude-sonnet-5.6','medium',{0:3,3:2},0],['codex','b2','공격 패턴 구현','RPG Defence','c6','gpt-6.2-sol','medium',{0:4,1:4},1],['claude','b3','예고 효과 구현','RPG Defence','c7','claude-opus-5.5','medium',{0:2},0],['claude','b4','보스 난이도 수치 상담','RPG Defence','x2','claude-sonnet-5.6','low',{1:2},0],['claude','b5','체력 표시','RPG Defence','c8','claude-opus-5.5','medium',{4:5,5:3},0],
+['codex','d1','지도 타일 생성 조율','Weather Map','m3','gpt-6.2-sol','medium',{0:1,5:3},0],['claude','d2','동시 처리 실험','Weather Map','c10','claude-opus-5.5','high',{0:3,1:3},1],['claude','d3','의존성 분리','Weather Map','c12','claude-sonnet-5.6','medium',{0:1,6:4},0],['codex','d4','서버 비용 확인','Weather Map','x3','deepseek-v4.1-flash','low',{0:1},0],['codex','e1','저장소 구조 살펴보기','공통',null,'gemini-4-neon','medium',{8:4,11:3},0],['claude','a99','문서 명령 수정','Bookstore','c14','claude-opus-5.5','low',{0:1},1]
+].map(([agent,id,title,project,card,model,effort,act,sub])=>({agent,id,title,project,card,model,effort,sub,turns:Object.entries(act).flatMap(([o,n])=>Array.from({length:n},(_,i)=>{const call=(m,k,name)=>{const requests=2+Math.floor(rnd()*9*k),input=Math.round(requests*(22000+rnd()*45000)),cached=Math.round(input*(.72+rnd()*.23)),output=Math.round(requests*(300+rnd()*1500)),r=RATE[m];return{model:m,effort,requests,input,cached,output,tokens:input+output,priced:true,usd:((input-cached)*r[0]+cached*r[2]+output*r[1])/1e6,cacheSavingsUsd:cached*(r[0]-r[2])/1e6,...(name?{subagent:name}:{})}},ms=[call(model,1)];if(sub&&i%2===0)ms.push(call('deepseek-v4.1-flash',.6,'조사'));return{day:dk(+o),at:T0-o*864e5-(n-i)*37*6e4,promptPreview:[title+' 진행해 줘','남은 완료 조건 확인하고 이어서 진행해','방금 실패한 원인부터 정리해 줘'][i%3],models:ms}}))}));
+const plus=(a,b,ks)=>{for(const k of ks)a[k]=(a[k]||0)+(b[k]||0);return a},KS=['usd','requests','tokens','input','cached','output','cacheSavingsUsd'];
+function share2(ts){const m=new Map();for(const t of ts)t.models.forEach((x,i)=>{const e=m.get(x.model)||m.set(x.model,{model:x.model,turns:0}).get(x.model);plus(e,x,KS);if(!i)e.turns++});return[...m.values()].sort((a,b)=>b.usd-a.usd)}
+function period(ok){const ss=[],all=[];for(const s of log){const ts=s.turns.filter(t=>ok(t.day));if(!ts.length)continue;all.push(...ts);const byModel=share2(ts),sum=k=>byModel.reduce((n,x)=>n+(x[k]||0),0);ss.push({agent:s.agent,id:s.id,title:s.title,cwd:null,project:s.project,card:s.card,model:s.model,effort:s.effort,usd:sum('usd'),byModel,turns:ts.length,requests:sum('requests'),tokens:sum('tokens'),total:share2(s.turns).reduce((n,x)=>n+x.usd,0),lastAt:Math.max(...s.turns.map(t=>t.at)),subagents:s.sub})}const byModel=share2(all).map(x=>({...x,tokens:{input:x.input,cached:x.cached,cacheWrite:0,output:x.output},priced:true,listRates:RATE[x.model][0]?{input:RATE[x.model][0],cached:RATE[x.model][2],output:RATE[x.model][1]}:undefined}));return{usd:byModel.reduce((n,x)=>n+x.usd,0),byModel,sessions:ss.sort((a,b)=>b.usd-a.usd)}}
+const within={today:d=>d===DAY,yesterday:d=>d===dk(1),week:d=>d>=dk(6),all:()=>true};
+const snap={generatedAt:T0,day:DAY,workspace:{name:'Bookstore',path:''},current:null,periods:Object.fromEntries(Object.entries(within).map(([k,f])=>[k,period(f)])),days:Array.from({length:14},(_,i)=>dk(13-i)).map(day=>{const p=period(d=>d===day);return{day,usd:p.usd,turns:p.sessions.reduce((n,s)=>n+s.turns,0),requests:p.sessions.reduce((n,s)=>n+s.requests,0),byModel:share2(log.flatMap(s=>s.turns.filter(t=>t.day===day)))}}),rate:{krw:1386,source:'예시 환율',fetchedAt:T0},unpriced:[],error:null};
+const LOGOF={s1:'a1',s2:'a2',s3:'a3',s5:'a4',s6:'a5',x1:'a6',s7:'b1',s8:'b2',s9:'b3',x2:'b4',s10:'d1',s11:'d2',s13:'d3',x3:'d4',s14:'a99'};
+const cui={tab:'days',period:'today',date:null,month:null,dayCost:null,measure:'usd',sort:'usd',dayEnd:null,day:null,openProjects:[],openSession:null};
+const costCard=s=>{const id=String(s.card||'');return id[0]==='x'?ses(id)?.card:id||null};
+function cardCosts(p,hues,rate){const g=new Map();for(const s of p.sessions){const id=costCard(s)||'',e=g.get(id)||g.set(id,{id,usd:0,n:0,m:new Map()}).get(id);e.usd+=s.usd;e.n++;for(const x of s.byModel)plus(e.m.get(x.model)||e.m.set(x.model,{model:x.model}).get(x.model),x,KS)}return g.size?'<section class="block"><div class="rows">'+[...g.values()].sort((a,b)=>b.usd-a.usd).map(e=>{const c=e.id&&card(e.id),ms=[...e.m.values()].sort((a,b)=>b.usd-a.usd);return'<div class="srow">'+(c?'<button class="sline session-toggle" data-card="'+c.id+'">':'<div class="sline">')+'<span class="sname">'+(c?esc(c.title):'카드에 연결 안 된 세션')+'</span><span class="amount">'+Cost.usd(e.usd)+'</span><span class="won">'+Cost.krw(e.usd,rate)+'</span>'+(c?'</button>':'</div>')+Cost.modelBar(ms,e.usd,hues)+'<div class="meta">'+(c?esc(proj(c.p).name)+' · ':'')+'세션 '+e.n+'</div></div>'}).join('')+'</div></section>':''}
+function pickDay(day){cui.date=day;cui.dayCost={day,period:period(d=>d===day)}}
+function loadTurns(){const o=cui.openSession;if(!o)return;const f=cui.period==='date'?d=>d===cui.date:within[cui.period],s=log.find(x=>x.id===o.id);o.data={turns:s.turns.filter(t=>f(t.day)).map(t=>({...t,usd:t.models.reduce((n,x)=>n+x.usd,0),requests:t.models.reduce((n,x)=>n+x.requests,0)})).sort((a,b)=>b.at-a.at),unassigned:[]}}
+function costClick(d){const u=cui;if(d.tab){u.tab=d.tab;u.openSession=null}else if(d.date){pickDay(d.date);u.openProjects=[];u.openSession=null}else if(d.month)u.month=d.month;else if(d.measure)u.measure=d.measure;else if(d.sort)u.sort=d.sort;else if(d.shift){u.dayEnd=Cost.dayWindow(snap.days,u).end+Number(d.shift)*5;u.dayEnd=Cost.dayWindow(snap.days,u).end;u.day=null}else if(d.day)u.day=d.day;else if(d.project)u.openProjects=[...u.openProjects,d.project];else if(d.session){u.openSession=u.openSession?.id===d.session?null:{id:d.session,agent:d.agent,data:null,error:false,limit:20};loadTurns()}else if(d.moreTurns!==undefined)u.openSession.limit+=20;else if(d.period){u.period=d.period;u.openProjects=[];u.openSession=null;if(d.period==='date'&&!u.date)pickDay(DAY)}render()}
+function drawCost(){if(!cost){if(costHtml)$('#cost').innerHTML=costHtml='';return}const open=modal?.k==='card'?chatS||cs(modal.id)[0]?.id:selS,s=snap.periods.all.sessions.find(x=>x.id===LOGOF[open]);snap.current=s?{...s,today:snap.periods.today.sessions.find(x=>x.id===s.id)?.usd||0,how:'terminal'}:null;const x=Cost.render(snap,cui,T0);if(x!==costHtml){$('#cost').innerHTML=costHtml=x;heat(hot)}}
+function heat(m){hot=m;const r=$('#cost'),ds=[...r.querySelectorAll('.donut-sum .detail')],k=ds.some(x=>x.dataset.detail===m);ds.forEach(x=>x.classList.toggle('shown',x.dataset.detail===(k?m:'')));r.querySelectorAll('.slice,.pick').forEach(x=>x.classList.toggle('active',k&&x.dataset.model===m));r.querySelector('.donut')?.classList.toggle('hovering',k&&m!=='')}
+$('#cost').addEventListener('mouseover',e=>{const x=e.target.closest?.('.slice,.pick');if(x)heat(x.dataset.model)});$('#cost').addEventListener('mouseout',e=>{if(e.target.closest?.('.slice,.pick')&&!e.relatedTarget?.closest?.('.slice,.pick'))heat('')});
+function render(){const keep={},f=document.activeElement?.dataset?.keep,sel=f?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:0;document.querySelectorAll('[data-keep]').forEach(e=>{if(e.value!==e.defaultValue)keep[e.dataset.keep]=e.value});const sc=['#view','.mm','.ms','#sc','.sl','#cost'].map(q=>[q,$(q)?.scrollTop||0,$(q)?.scrollLeft||0]);
+$('#app').classList.toggle('cost',cost);const n=mine().length,st=cards.filter(stalled).length,nav=[['board','board','상황판'],['inbox','inbox','요청함',n],['epics','flag','에픽'],['bots','bot','에이전트'],['sessions','chat','세션']];$('#left').innerHTML='<div class="brand">Aspido</div>'+nav.map(x=>'<button class="ni '+(view===x[0]?'on':'')+'" data-view="'+x[0]+'">'+ic(x[1])+x[2]+(x[3]?'<span class="cnt sp">'+x[3]+'</span>':'')+'</button>').join('')+'<div class="gl row">프로젝트<button class="ib sp" style="width:20px;height:20px" data-act="newproj" aria-label="프로젝트 만들기">'+ic('plus')+'</button></div>'+projects.map(p=>'<div class="pr"><button class="ni pj '+((view==='board'||view==='sessions')&&project===p.id?'on':'')+'" data-proj="'+p.id+'">'+esc(p.name)+(mine().some(r=>card(r.c).p===p.id)?'<i class="dot waiting sp" title="답변 필요"></i>':'')+'</button>'+(p.id==='common'?'':'<button class="ib" data-projset="'+p.id+'" aria-label="'+esc(p.name)+' 수정" title="프로젝트 수정">'+ic('gear')+'</button>')+'</div>').join('')+'<span style="flex:1"></span><button class="ni pj" data-act="hosts">컴퓨터<span class="sp xs mut">'+hosts.length+'</span></button><div class="xs mut" style="padding:4px 9px">예시 데이터예요</div>';
+$('header').innerHTML='<h1>'+nav.find(x=>x[0]===view)[2]+'</h1>'+(view==='board'?[['all','전체'],['req','내 답변 필요 '+n],['run','실행 중 '+sessions.filter(s=>s.state==='running').length],['stop','멈춤·오류 '+cards.filter(c=>c.kind==='task'&&tone(c)==='bad').length]].map(x=>'<button class="chip" data-filter="'+x[0]+'" aria-pressed="'+(filter===x[0])+'">'+x[1]+'</button>').join(''):view==='sessions'?[['all','전체'],['req','답변 필요'],['run','실행 중'],['free','카드 없음']].map(x=>'<button class="chip" data-sf="'+x[0]+'" aria-pressed="'+(sf===x[0])+'">'+x[1]+' '+sIn().filter(sOk[x[0]]).length+'</button>').join(''):'')+'<span class="sp"></span><button class="ib" data-act="theme" aria-label="밝기 바꾸기">'+ic('sun')+'</button><button class="btn row" data-act="cost" aria-pressed="'+cost+'">'+ic('cost')+'오늘 '+Cost.usd(snap.periods.today.usd)+'</button>'+(view==='bots'?'<button class="btn pri" data-act="newbot">에이전트 만들기</button>':view==='sessions'?'<button class="btn pri" data-act="newses">새 세션</button>':'<button class="btn pri" data-act="new">새 작업</button>');
+$('#view').innerHTML={board,inbox,epics,bots:botsV,sessions:sesV}[view]();drawCost();$('#modal').innerHTML=modal?'<div class="ov" data-act="ov"><div class="modal" role="dialog" aria-modal="true" aria-label="'+esc({card:()=>card(modal.id).title,bot:()=>bot(modal.id).name,hosts:()=>'컴퓨터'}[modal.k]())+'">'+({card:()=>cardM(card(modal.id)),bot:()=>botM(bot(modal.id)),hosts:hostsM}[modal.k]())+'</div></div>':'';
+sc.forEach(([q,t,l])=>{if($(q)){$(q).scrollTop=t;$(q).scrollLeft=l}});for(const k in keep){const e=$('[data-keep="'+k+'"]');if(e)e.value=keep[k]}if(f){const e=[...document.querySelectorAll('[data-keep="'+f+'"]')].at(-1);if(e){e.focus({preventScroll:true});e.setSelectionRange(...sel)}}}
+function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('show'),2300)}
+function show(k,id){modal={k,id};chatS=null;render();const m=$('.mm');if(m)m.scrollTop=0;$('.modal [data-act=close]')?.focus()}
+const end=s=>{const x=s.steps.at(-1);if(x&&x[3]===null)x[3]=now},step=(s,k,n)=>{end(s);const x=[k,n,now,null];s.turns||=[s.messages.find(m=>m[0]==='me')?.[1]||s.title];x.t=s.turns.length-1;s.steps.push(x);if(k!=='waitstep'){x.u=share(s,s.steps.length-1);if(!x.u){x.u=callOf(s,.03);s.usd+=x.u.usd}}},add=(c,...a)=>c.thread.push(E(...a));
+function split(c,xs){c.kind='epic';c.col='build';xs.forEach((x,i)=>cards.push(C('k'+Date.now()+i,c.p,'task',c.id,x[0],'todo',x[1],x[2],[[x[3],0,x[4]]],[],{deps:i?['k'+Date.now()+(i-1)]:[]})))}
+function answer(id,yes){const r=by(requests,id);if(!r)return;const s=ses(r.s),c=card(r.c),l=yes?r.yes:r.no||'수정 요청';requests=requests.filter(x=>x!==r);s.messages.push(['me',l]);add(c,'me','decision',r.title+' → '+l,0);if(r.size){s.state='idle';end(s);if(yes){const w=bots.find(b=>b.project===c.p&&!b.mgr)?.id||c.bot;split(c,[['현재 동작 조사',w,'바꾸기 전의 동작과 영향을 확인해요.','영향 범위를 문서로 남겨요','문서 확인'],['변경 구현',w,'계획한 내용을 구현해요.','자동 테스트를 통과해요','테스트 실행'],['실제 환경 확인',w,'완료 조건을 실제 환경에서 확인해요.','핵심 시나리오가 동작해요','직접 실행']]);s.title='에픽 지휘'}else{c.kind='task';c.col='build';c.bot=bots.find(b=>b.project===c.p&&!b.mgr)?.id||c.bot;run(c,s)}}else if(r.kind==='머지 승인'&&yes){end(s);s.state='idle';c.col='done';c.crit.forEach(x=>x[1]=1);add(c,'stage','doc','staging에서 오류 종류별 값이 표시되는 것을 확인했어요.',0,'실제 환경 확인')}else if(r.kind==='장애'&&!yes){end(s);s.state='idle';c.col='todo'}else{s.state='running';step(s,yes?'tool':'thinking',yes?'작업 이어서 진행':'요청 내용 반영');if(r.kind==='계획 승인'&&yes)c.col='build'}done.push(c.title+' · '+l);toast('답변을 전달했어요');render()}
+function run(c,parent){const b=bot(c.bot),s=S('n'+Date.now()+Math.random().toString(36).slice(2,5),c.id,b.id,b.tool,b.mgr?'작업 계획':'구현','running',parent?.id||(c.parent&&cs(c.parent)[0]?.id)||null,parent||c.parent?'지휘':null,[],[['me',c.goal||c.title]]);s.dirs=dirsOf(s);sessions.push(s);step(s,'thinking','프로젝트 규칙과 에이전트 지침 확인');openS.add(s.id);return s}
+function link(a,b){const s=ses(a);s.card=b;add(card(b),'me','note','외부 세션 “'+s.title+'”을 이 카드에 연결했어요.',0);toast('세션을 카드에 연결했어요');render()}
+function wake(c){const s=cs(c.id).at(-1);s.state='running';step(s,'thinking','남은 완료 조건 확인');add(c,'me','note','멈춘 작업을 이어서 진행하게 했어요.',0);toast('작업을 이어서 진행해요');render()}
+function newTask(){const d=$('#dialog'),bo=p=>bots.filter(b=>b.project===p||!b.project).map(b=>'<option value="'+b.id+'">'+esc(b.name)+' · '+esc(b.job)+'</option>').join(''),p0=project==='all'?'shop':project;d.innerHTML='<form class="f" id="nf"><h2 style="font-size:15px">새 작업</h2><label>할 일<input name="title" required maxlength="80"></label><label>설명과 완료 조건<textarea name="goal" rows="3"></textarea></label><fieldset><legend style="padding-bottom:4px">크기</legend><div class="rad"><label><input type="radio" name="size" value="auto" checked><b>계획하며 정하기</b><span class="sm">매니저가 살펴보고 제안해요</span></label><label><input type="radio" name="size" value="task"><b>태스크</b><span class="sm">에이전트 하나가 MR 하나로 끝내요</span></label><label><input type="radio" name="size" value="epic"><b>에픽</b><span class="sm">여러 태스크로 나눠 지휘해요</span></label></div></fieldset><div class="two"><label>프로젝트<select name="p">'+projects.map(p=>'<option value="'+p.id+'" '+(p.id===p0?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><label>맡길 에이전트<select name="bot">'+bo(p0)+'</select></label></div><label>계획 승인<select name="appr"><option value="me">내가 승인</option><option value="pm">매니저가 승인</option></select></label><div class="row"><span class="sp"></span><button type="button" class="btn" data-act="cancel">취소</button><button class="btn pri">시작</button></div></form>';d.showModal();const f=$('#nf'),pick=()=>{const p=f.elements.p.value,z=f.elements.size.value,l=bots.filter(b=>b.project===p);f.elements.bot.innerHTML=bo(p);f.elements.bot.value=(z==='task'?l.find(b=>!b.mgr):l.find(b=>b.mgr))?.id||'watch'};f.elements.p.onchange=pick;f.querySelectorAll('[name=size]').forEach(x=>x.onchange=pick);pick();f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f)),t=v.title.trim();if(!t)return;const c=C('c'+Date.now(),v.p,v.size==='auto'?null:v.size,null,t,v.size==='task'?'build':'plan',v.bot,v.goal.trim(),[],[],{appr:v.appr==='pm'?proj(v.p).pm:'me'});if(v.goal.trim())add(c,'me','comment',v.goal.trim(),0);cards.push(c);const s=run(c);if(v.size!=='task')setTimeout(()=>{if(s.state!=='running')return;add(c,s.bot,'doc','1. 현재 동작 조사\n2. 변경 구현\n3. 실제 환경 확인\n\n확인할 환경이 따로 있어서 에픽으로 나누는 것을 추천해요.',0,'작업 계획',s.id);s.state='waiting';step(s,'waitstep','계획 승인 대기');requests.push({id:'q'+c.id,s:s.id,c:c.id,kind:'계획 승인',size:1,title:'이 작업을 에픽으로 나눌까요?',body:'추천: 태스크 3개로 나눠요. 구현과 실제 환경 확인의 완료 조건이 달라요.',impact:'크기를 정해야 작업을 시작할 수 있어요.',wait:0,yes:'에픽으로 진행',no:'태스크 하나로 진행'});render()},5000);d.close();view='board';show('card',c.id)}}
+function newBot(){const d=$('#dialog');d.innerHTML='<form class="f" id="bf"><h2 style="font-size:15px">에이전트 만들기</h2><label>어떤 일을 맡길 에이전트인가요?<textarea name="want" rows="4" required placeholder="예: 배포 전에 배포 설정과 migration 순서를 확인하는 에이전트"></textarea></label><div class="two"><label>프로젝트<select name="p">'+projects.map(p=>'<option value="'+(p.id==='common'?'':p.id)+'">'+(p.id==='common'?'속하지 않음':esc(p.name))+'</option>').join('')+'</select></label><label>실행 도구<select name="tool"><option>Codex</option><option>Claude Code</option></select></label></div><div class="row"><span class="sp"></span><button type="button" class="btn" data-act="cancel">취소</button><button class="btn pri">초안 만들기</button></div></form>';d.showModal();$('#bf').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),w=v.want.trim();if(!w)return;d.innerHTML='<form class="f" id="bd"><h2 style="font-size:15px">에이전트 초안</h2><p class="mut">'+(v.p?esc(proj(v.p).name)+'의 AGENTS.md와 스킬을 읽는 상황을 가정한 예시예요.':'모든 프로젝트를 읽는 에이전트의 예시예요.')+'</p><div class="two"><label>이름<input name="name" required value="새 에이전트"></label><label>맡은 일<input name="job" required value="'+esc(w.slice(0,24))+'"></label></div><label>지침<textarea name="soul" rows="8">'+esc(w+'\n\n- 시작 전에 프로젝트의 AGENTS.md를 읽어요.\n- 계획의 완료 조건을 하나씩 확인하고 근거를 카드에 남겨요.\n- 범위가 달라지면 매니저에게 물어요.')+'</textarea></label><div class="row"><span class="sp"></span><button type="button" class="btn" data-act="cancel">취소</button><button class="btn pri">에이전트 저장</button></div></form>';$('#bd').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target)),b=B('b'+Date.now(),x.name,x.job,0,v.p||null,v.tool,x.soul,'',[]);b.dirty=1;bots.push(b);d.close();view='bots';show('bot',b.id);toast('에이전트를 만들었어요')}}}
+// 컴퓨터와 폴더 ---------------------------------------------------------------
+const hosts=[{id:'mac',name:'이 Mac',ok:1,tools:'Codex · Claude Code',note:'로컬에서 실행'},{id:'server-a',name:'server-a',ok:1,tools:'Codex · Claude Code',note:'작업 유지 도구 준비됨'},{id:'server-b',name:'server-b',ok:0,tools:'설치된 실행 도구 없음',note:'Codex나 Claude Code를 먼저 설치해야 해요'}];
+const D=(host,path,git=1,x={})=>({host,path,git,...x});
+// 실제 앱은 Git 원격 주소를 비교해요. 예시에서는 폴더 이름이 같으면 같은 저장소로 봐요.
+const repo=d=>d.git?d.path.replace(/\/+$/,'').split('/').pop():'',ref=d=>d.sha?d.br+' '+d.sha:'커밋 확인 전',twin=(p,d)=>d.git?p.dirs.find(x=>x.host!==d.host&&repo(x)===repo(d)):null,owner=d=>repo(d)&&projects.find(p=>p.dirs.some(x=>repo(x)===repo(d)));
+const gap=(p,d)=>{const t=twin(p,d);if(!t)return '';const a=hostName(d.host),b=hostName(t.host);return !d.sha||!t.sha?a+'의 '+repo(d)+' 커밋을 아직 확인하지 못했어요.':(d.sha!==t.sha||d.br!==t.br?'코드가 달라요: '+a+' '+ref(d)+' / '+b+' '+ref(t)+'. ':'')+(t.dirty?b+'에 커밋하지 않은 변경 '+t.dirty+'개가 있어요. ':'')+(d.dirty?a+'에 커밋하지 않은 변경 '+d.dirty+'개가 있어요.':'')};
+Object.assign(proj('shop'),{dirs:[D('mac','~/workspace/bookstore',1,{br:'main',sha:'a41c9e2',dirty:2}),D('mac','~/workspace/bookstore-admin',1,{br:'main',sha:'c80f417'}),D('mac','~/Documents/bookstore-notes',0),D('server-a','~/bookstore',1,{br:'main',sha:'7d03b51'})]});
+Object.assign(proj('game'),{dirs:[D('mac','~/workspace/rpg-defence',1,{br:'main',sha:'19be6d0'})]});
+Object.assign(proj('map'),{dirs:[D('mac','~/workspace/weather-map',1,{br:'main',sha:'5f2ac38'}),D('server-a','~/weather-map',1,{br:'main',sha:'5f2ac38'}),D('server-a','/data/tiles',0)]});
+Object.assign(proj('common'),{dirs:[]});
+const hostName=id=>by(hosts,id).name,hostOf=s=>s.host||'mac',dirsOf=s=>s.dirs||proj(sp(s)).dirs.filter(d=>d.host===hostOf(s)).slice(0,1).map(d=>d.path);
+ses('s11').host='server-a';ses('s11').dirs=['~/weather-map','/data/tiles'];ses('s2').dirs=['~/workspace/bookstore','~/workspace/bookstore-admin'];ses('s2').wt='timeout-cleanup';
+// 시작한 뒤에는 프로젝트 설정이 바뀌어도 세션의 폴더를 바꾸지 않아요.
+sessions.forEach(s=>s.dirs=dirsOf(s));
+const where=s=>'<div class="wh sm mut"><span class="tag">'+esc(hostName(hostOf(s)))+'</span>'+(dirsOf(s).map(d=>'<span class="path">'+esc(d)+'</span>').join('')||'<span>폴더 없이 실행</span>')+(s.wt?'<span class="tag">worktree '+esc(s.wt)+'</span>':'')+(s.at?'<span>시작 커밋 '+esc(s.at)+'</span>':'')+(s.cfg?'<span>에이전트 설정: '+esc(s.cfg)+'의 사본</span>':'')+'</div>';
+const hostOpts=h=>hosts.map(x=>'<option value="'+x.id+'" '+(x.id===h?'selected':'')+(x.ok?'':' disabled')+'>'+esc(x.name)+(x.ok?'':' · 실행 도구 없음')+'</option>').join('');
+function hostsM(){return '<div class="mh"><div class="row sm mut"><span class="tag">설정</span><button class="ib sp" data-act="close" aria-label="닫기">'+ic('x')+'</button></div><h2>컴퓨터</h2><p class="mut">SSH로 접속되는 서버의 Codex와 Claude Code를 여기서 실행할 수 있어요.</p></div><div class="mm">'+hosts.map(h=>'<div class="cr" data-host="'+h.id+'"><i class="dot '+(h.ok?'running':'')+'"></i><b>'+esc(h.name)+'</b><span class="sm mut">'+esc(h.tools)+' · '+esc(h.note)+'</span><span class="sp sm mut">세션 '+sessions.filter(s=>hostOf(s)===h.id).length+'</span></div>').join('')+'<form class="row wrap" style="margin-top:12px" data-addhost><input name="name" required data-keep="newhost" aria-label="SSH 이름" placeholder="~/.ssh/config에 있는 이름" style="flex:1;min-width:180px"><button class="btn">SSH 서버 추가</button></form></div>'}
+// 프로젝트 만들기와 수정은 같은 창을 써요. 저장하기 전까지 pe에만 담아 둬요.
+// 폴더 목록은 예시예요. 이름 끝의 *는 Git 저장소를 뜻해요.
+const TREE={mac:{'~':['Documents','Downloads','workspace'],'~/workspace':['bookstore-admin*','weather-map*','blog*','rpg-defence*','bookstore*'],'~/Documents':['bookstore-notes'],'/':['Applications','Users','tmp']},'server-a':{'~':['weather-map*','work','bookstore*'],'~/work':['bench*','bookstore*'],'/':['data','home'],'/data':['datasets','tiles']}};
+let pe=null;
+const cut=x=>x.trim().replace(/(.)\/+$/,'$1'),sub=(a,b)=>a==='/'?'/'+b:a+'/'+b,up=x=>x==='~'||x==='/'?'/':x.replace(/\/[^/]*$/,'')||'/';
+const mkDir=(host,path)=>{const old=projects.flatMap(p=>p.dirs).find(d=>d.host===host&&d.path===path);if(old)return{...old};const n=path.split('/').pop(),l=TREE[host]?.[up(path)]||[];return D(host,path,l.includes(n)?0:1)};
+const dirList=a=>{const l=TREE[a.host]?.[cut(a.path)];return '<div class="fl">'+(cut(a.path)==='/'?'':'<button type="button" class="li" data-pe="go" data-v="'+esc(up(cut(a.path)))+'">'+ic('back')+'상위 폴더</button>')+(l?l.map(x=>{const n=x.replace('*','');return '<button type="button" class="li" data-pe="go" data-v="'+esc(sub(cut(a.path),n))+'">'+ic('folder')+esc(n)+(x!==n?'<span class="xs mut">Git</span>':'')+'</button>'}).join(''):'<p class="sm mut" style="padding:6px 9px">하위 폴더가 없거나 예시에 없는 경로예요. 경로는 그대로 추가할 수 있어요.</p>')+'</div>'};
+const dirRow=(p,d,i)=>'<div class="cr" data-dir="'+i+'"><span class="tag">'+esc(hostName(d.host))+'</span><span class="g"><span class="path">'+esc(d.path)+'</span><span class="xs mut" style="display:block">'+(i?'':'대표 폴더 · ')+(d.git?esc(ref(d))+(d.dirty?' · 변경 '+d.dirty:''):'일반 폴더')+(i&&twin(p,d)?' · 같은 저장소, '+(d.sha?d.sha===twin(p,d).sha?'커밋 같음':'커밋 다름':'확인 전'):'')+'</span></span>'+(i?'<button type="button" class="lnk" data-pe="top" data-v="'+i+'">대표로</button>':'')+'<button type="button" class="lnk" data-pe="edit" data-v="'+i+'">수정</button><button type="button" class="lnk" data-pe="del" data-v="'+i+'">빼기</button></div>';
+function drawPe(focus){const a=pe.at,o=projects.find(p=>p.id!==pe.id&&pe.dirs.some(d=>repo(d)&&p.dirs.some(x=>repo(x)===repo(d))));$('#dialog').innerHTML='<form class="f" id="pf"><h2 style="font-size:15px">'+(pe.id?'프로젝트 수정':'프로젝트 만들기')+'</h2><label>프로젝트 이름<input name="name" required maxlength="40" value="'+esc(pe.name)+'"></label><div><div class="sm" style="margin-bottom:5px">소스 폴더</div><div class="src">'+pe.dirs.map((d,i)=>dirRow(pe,d,i)).join('')+(a?'<div class="fb"><div class="row"><select name="host" class="btn" style="width:auto" aria-label="폴더가 있는 컴퓨터">'+hostOpts(a.host)+'</select><input name="path" aria-label="폴더 경로" value="'+esc(a.path)+'"></div><div id="pl">'+dirList(a)+'</div>'+(pe.err?'<p class="sm" style="color:var(--red)" role="alert">'+esc(pe.err)+'</p>':'')+'<div class="row"><span class="sp"></span><button type="button" class="btn" data-pe="close">닫기</button><button class="btn pri" formnovalidate>'+(a.i===null?'이 폴더 추가':'이 폴더로 변경')+'</button></div></div>':'<div class="fa"><select name="host" class="btn" style="width:auto" aria-label="폴더를 추가할 컴퓨터">'+hostOpts(pe.host)+'</select><button type="button" class="btn row" data-pe="add">'+ic('folder')+'폴더 추가</button></div>')+'</div></div>'+(o?'<div class="note am"><b>'+esc(o.name)+'에 같은 저장소가 있어요</b><span>'+(pe.id?'그대로 저장하면 두 프로젝트에 함께 등록돼요.':'그 프로젝트에 추가하면 카드와 에이전트를 함께 쓸 수 있어요. 따로 만들어도 돼요.')+'</span>'+(pe.id?'':'<div class="acts"><button type="button" class="btn" data-pe="join" data-v="'+o.id+'">'+esc(o.name)+'에 추가</button></div>')+'</div>':'')+(pe.dirs.length?'<p class="sm mut">대표 폴더에 이 프로젝트의 에이전트를 저장해요. 폴더를 바꾸거나 빼도 실제 파일과 이미 시작한 세션은 그대로예요.</p>':'<p class="sm mut">폴더 없이도 만들 수 있어요.</p>')+'<div class="row"><span class="sp"></span><button type="button" class="btn" data-act="cancel">취소</button><button class="btn pri" id="ps" '+(a?'disabled':'')+'>'+(pe.id?'저장':'프로젝트 만들기')+'</button></div></form>';
+const f=$('#pf'),el=f.elements;f.oninput=e=>{if(e.target===el.name)pe.name=e.target.value;if(e.target===el.path){a.path=e.target.value;$('#pl').innerHTML=dirList(a)}};el.host.onchange=()=>{pe.host=el.host.value;if(a){a.host=pe.host;a.path='~';pe.err='';drawPe('path')}};
+f.onclick=e=>{const b=e.target.closest('[data-pe]');if(!b)return;const k=b.dataset.pe,v=b.dataset.v;pe.err='';if(k==='add')pe.at={i:null,host:pe.host,path:'~'};if(k==='go')a.path=v;if(k==='close')pe.at=null;if(k==='edit')pe.at={i:+v,host:pe.dirs[v].host,path:pe.dirs[v].path};if(k==='del'){pe.dirs.splice(+v,1);pe.at=null}if(k==='top'){pe.dirs.unshift(pe.dirs.splice(+v,1)[0]);pe.at=null}if(k==='join')return projForm(v,pe.dirs);drawPe(pe.at?'path':'')};
+f.onsubmit=e=>{e.preventDefault();if(a){const path=cut(a.path);pe.err=!/^(~(\/|$)|\/)/.test(path)?'/ 또는 ~로 시작하는 경로를 적어 주세요.':pe.dirs.some((d,i)=>i!==a.i&&d.host===a.host&&d.path===path)?'이미 추가한 폴더예요.':'';if(!pe.err){const n=mkDir(a.host,path);a.i===null?pe.dirs.push(n):pe.dirs[a.i]=n;pe.at=null}return drawPe(pe.at?'path':'')}const n=pe.name.trim();if(!n)return;if(pe.id)Object.assign(proj(pe.id),{name:n,dirs:pe.dirs});else projects.splice(-1,0,{id:'j'+Date.now(),name:n,pm:'watch',level:1,dirs:pe.dirs});toast(pe.id?'프로젝트를 저장했어요':'프로젝트를 만들었어요');$('#dialog').close();render()};if(focus)el[focus].focus()}
+function projForm(id,more=[]){const p=id&&proj(id),dirs=[...(p?.dirs||[])];more.forEach(d=>dirs.some(x=>x.host===d.host&&x.path===d.path)||dirs.push(d));pe={id,name:p?.name||'',dirs,host:'mac',at:null,err:''};drawPe();if(!$('#dialog').open)$('#dialog').showModal();$('#pf').elements.name.focus()}
+// 세션 고정과 순서 ---------------------------------------------------------------
+// 고정 목록과 프로젝트 목록의 순서를 따로 기억해서, 고정을 풀면 원래 자리로 돌아가요.
+let dragId=null;
+const pinned=()=>sessions.filter(s=>s.pin!=null).sort((a,b)=>a.pin-b.pin),inProj=p=>sessions.filter(s=>sp(s)===p).sort((a,b)=>a.pos-b.pos);
+const place=()=>{const min=()=>Math.min(0,...sessions.map(s=>s.pos??0));if(sessions.every(s=>s.pos==null))sessions.forEach((s,i)=>s.pos=i);sessions.forEach(s=>s.pos??=min()-1)};
+const setPin=(s,on)=>s.pin=on?Math.max(0,...pinned().map(x=>x.pin))+1:null;
+// 고정 목록에 놓으면 고정하고, 자기 프로젝트 목록에 놓으면 고정을 풀어요. 다른 프로젝트로는 옮기지 않아요.
+const canDrop=(s,t)=>s&&t&&s!==t&&(t.pin!=null||sp(s)===sp(t));
+function moveSes(s,t,after){const k=t.pin!=null?'pin':'pos',l=(k==='pin'?pinned():inProj(sp(t))).filter(x=>x!==s);l.splice(l.indexOf(t)+after,0,s);if(k==='pos')s.pin=null;l.forEach((x,i)=>x[k]=i+1)}
+const clearDrop=()=>document.querySelectorAll('.lr.up,.lr.dn').forEach(x=>x.classList.remove('up','dn')),dropAt=e=>{const r=e.target.closest?.('.lr'),t=r&&ses(r.dataset.row);if(!dragId||!canDrop(ses(dragId),t))return null;const b=r.getBoundingClientRect();return{r,t,after:e.clientY>b.top+b.height/2?1:0}};
+document.addEventListener('dragstart',e=>{const r=e.target.closest?.('.lr');if(!r)return;dragId=r.dataset.row;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);r.classList.add('drag')});
+['dragenter','dragover'].forEach(k=>document.addEventListener(k,e=>{const x=dropAt(e);clearDrop();if(!x)return;e.preventDefault();x.r.classList.add(x.after?'dn':'up')}));
+document.addEventListener('drop',e=>{const x=dropAt(e);if(!x)return;e.preventDefault();moveSes(ses(dragId),x.t,x.after);dragId=null;render()});
+document.addEventListener('dragend',()=>{dragId=null;render()});
+const sesRow=(s,all)=>'<div class="lr '+(selS===s.id?'on':'')+'" draggable="true" data-row="'+s.id+'"><button class="li" data-ses="'+s.id+'"><i class="dot '+s.state+'" title="'+names[s.state]+'"></i><span class="g"><span class="el" style="display:block">'+esc(s.title)+'</span><span class="xs mut el" style="display:block">'+esc((all?proj(sp(s)).name+' · ':'')+(hostOf(s)==='mac'?'':hostName(hostOf(s))+' · ')+who(s.bot)+' · '+(s.card?card(s.card).title:'카드 없음'))+'</span></span>'+(asks(s)?'<span class="cnt">답변 필요</span>':'')+'</button><button class="ib pin" data-pin="'+s.id+'" aria-pressed="'+(s.pin!=null)+'" aria-label="'+esc(s.title)+(s.pin!=null?' 고정 해제':' 고정')+'" title="'+(s.pin!=null?'고정 해제':'위에 고정')+'">'+ic('pin')+'</button></div>';
+function sesGroups(l){place();const pi=pinned().filter(s=>l.includes(s));return (pi.length?'<div class="gl" data-pinned>고정됨 '+pi.length+'</div>'+pi.map(s=>sesRow(s,project==='all')).join(''):'')+projects.map(p=>{const x=inProj(p.id).filter(s=>s.pin==null&&l.includes(s));return x.length?'<div class="gl">'+esc(p.name)+' '+x.length+'</div>'+x.map(s=>sesRow(s)).join(''):''}).join('')}
+
+function newSes(){const d=$('#dialog'),p0=project==='all'?'shop':project;d.innerHTML='<form class="f" id="sf"><h2 style="font-size:15px">새 세션</h2><label>첫 메시지<textarea name="msg" rows="3" required></textarea></label><div class="two"><label>프로젝트<select name="p">'+projects.map(p=>'<option value="'+p.id+'" '+(p.id===p0?'selected':'')+'>'+(p.id==='common'?'프로젝트 없음':esc(p.name))+'</option>').join('')+'</select></label><label>실행할 컴퓨터<select name="host">'+hostOpts('mac')+'</select></label></div><fieldset><legend style="padding-bottom:4px">폴더</legend><div id="sd"></div><input name="extra" aria-label="다른 폴더 경로" placeholder="다른 폴더 경로" style="margin-top:6px"></fieldset><div class="two"><label>에이전트<select name="bot"></select></label><label>작업 위치<select name="wt"><option value="">선택한 폴더에서 바로</option><option value="1">새 worktree 만들기</option></select></label></div><p class="sm mut" id="sw"></p><div class="row"><span class="sp"></span><button type="button" class="btn" data-act="cancel">취소</button><button class="btn pri">시작</button></div></form>';d.showModal();const f=$('#sf'),el=f.elements,warn=()=>{const xs=[...f.querySelectorAll('[name=dir]:checked')].map(x=>x.value),b=!el.wt.value&&sessions.find(s=>s.state==='running'&&!s.wt&&hostOf(s)===el.host.value&&dirsOf(s).some(x=>xs.includes(x)));const p=proj(el.p.value),top=p.dirs[0],away=top&&top.host!==el.host.value,ds=p.dirs.filter(x=>x.host===el.host.value&&xs.includes(x.path));$('#sw').innerHTML=[b?'“'+b.title+'” 세션도 이 폴더에서 실행 중이에요. 같은 파일을 고칠 수 있어요.':'',...(away?ds.map(x=>gap(p,x)):[]),away&&bot(el.bot.value)?.project===p.id&&!el.bot.value.startsWith('ext')?'에이전트 설정은 '+hostName(top.host)+'의 대표 폴더에서 사본을 보내요.':''].filter(Boolean).map(x=>'<span style="display:block">'+esc(x)+'</span>').join('')},fill=()=>{const p=proj(el.p.value),l=p.dirs.filter(x=>x.host===el.host.value);$('#sd').innerHTML=l.map((x,i)=>'<label class="dl"><input type="checkbox" name="dir" value="'+esc(x.path)+'" '+(i?'':'checked')+'><span class="path">'+esc(x.path)+'</span></label>').join('')||'<span class="sm mut">이 컴퓨터에 등록한 폴더가 없어요. 아래에 직접 적을 수 있어요.</span>';el.bot.innerHTML='<option value="ext:Codex">에이전트 없이 Codex</option><option value="ext:Claude Code">에이전트 없이 Claude Code</option>'+bots.filter(b=>b.project===p.id||!b.project).map(b=>'<option value="'+b.id+'">'+esc(b.name)+' · '+esc(b.job)+'</option>').join('');warn()};el.p.onchange=el.host.onchange=fill;f.addEventListener('change',warn);fill();f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),m=v.get('msg').trim();if(!m)return;const b=v.get('bot'),none=b.startsWith('ext:'),dirs=[...v.getAll('dir'),v.get('extra').trim()].filter(Boolean),s=S('n'+Date.now(),null,none?'ext':b,none?b.slice(4):bot(b).tool,m.slice(0,30),'running',null,null,[],[['me',m]],0,{p:v.get('p'),host:v.get('host'),dirs,wt:v.get('wt')?'session-'+(sessions.length+1):''});const p=proj(s.p),d0=p.dirs.find(x=>x.host===s.host&&x.path===dirs[0]);if(d0?.sha)s.at=ref(d0)+(d0.dirty?' · 변경 '+d0.dirty:'');if(!none&&bot(b).project===p.id&&p.dirs[0]&&p.dirs[0].host!==s.host)s.cfg=hostName(p.dirs[0].host);sessions.push(s);step(s,'thinking','요청 확인');selS=s.id;project='all';sf='all';sTab='chat';view='sessions';modal=null;d.close();render()}}
+// 단계별 모델 호출과 원문 --------------------------------------------------------
+const dur=n=>n<60?Math.max(1,Math.round(n))+'초':Math.floor(n/60)+'분'+(n%60>=1?' '+Math.floor(n%60)+'초':''),cnt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n)),money=n=>n&&n<.01?'<$0.01':'$'+n.toFixed(2);
+const modelOf=s=>s.model||by(log,LOGOF[s.id])?.model||(s.tool==='Codex'?'gpt-6.2-sol':'claude-opus-5.5');
+const callOf=(s,usd)=>{const m=modelOf(s),[i,o,c]=RATE[m],n=i?usd*1e6/(.15*i+.85*c+.02*o):24000;return{n:s.calls=(s.calls||0)+1,model:m,input:n,cached:n*.85,output:n*.02,usd:i?usd:0}};
+// 생각과 그 생각이 부른 도구는 모델 호출 하나를 함께 써요.
+const share=(s,i)=>{const a=s.steps[i],b=s.steps[i-1];return b?.u&&b.t===a.t&&(b[0]==='thinking'&&a[0]==='tool'||b[0]==='tool'&&a[0]==='error')?b.u:null};
+function price(s){s.turns=[s.messages.find(m=>m[0]==='me')?.[1]||(s.card?card(s.card).goal:s.title)];s.steps.forEach(x=>x.t=0);const own=s.steps.map((x,i)=>x[0]!=='waitstep'&&!(i&&(s.steps[i-1][0]==='thinking'&&x[0]==='tool'||s.steps[i-1][0]==='tool'&&x[0]==='error'))),w=s.steps.map((x,i)=>own[i]?60+(x[3]??now)-x[2]:0),sum=w.reduce((a,b)=>a+b,0);s.steps.forEach((x,i)=>{if(x[0]!=='waitstep')x.u=own[i]?callOf(s,s.usd*w[i]/sum):share(s,i)});s.usd=calls(s).reduce((a,u)=>a+u.usd,0)}
+const calls=(s,t)=>[...new Set(s.steps.filter(x=>x.u&&(t===undefined||x.t===t)).map(x=>x.u))];
+const TXT={'설정 파일 읽기':[['입력','sed -n 1,80p config/api.yaml'],['출력','api:\n  timeoutSeconds: 40\nproxy:\n  idleTimeoutSeconds: 20']],'통합 테스트':[['입력','make integration TEST=large_export'],['출력','case 1  40초 요청, streaming      통과\ncase 2  40초 요청, 재시도 1회      실행 중']],'테스트 실패':[['입력','make integration TEST=large_export'],['출력','FAIL large_export_retry\n기대: 40초 안에 종료\n실제: 재시도할 때 제한 시간이 다시 시작돼 70초에 종료']],'태스크 전달':[['입력','card_create: 호출 경로별 timeout 정리 → 게이트\ncard_create: 과부하 때 요청 제한하기 → 게이트\ncard_create: 오류율 대시보드 추가 → 체크'],['출력','태스크 3개를 만들고 세션 3개를 시작했어요.']],'작업 범위 분석':[['생각 요약','40초 요청이 끊기는 원인을 먼저 재현해야 해요. timeout과 요청 제한은 같은 설정 파일을 고치므로 동시에 진행하지 않는 편이 안전해요.']],'계획 정리':[['응답','네 개의 태스크로 나눴어요. 재현 테스트를 먼저 끝내고, timeout 정리와 요청 제한은 순서대로 머지할게요.']],'실패 원인 분석':[['생각 요약','재시도할 때 deadline을 새로 만들고 있어요. 처음 요청의 deadline을 이어받아야 전체 시간이 40초를 넘지 않아요.']]};
+const parts=x=>TXT[x[1]]||({thinking:[['생각 요약',x[1]+'에 필요한 정보를 비교하고 다음에 할 일을 정했어요.']],tool:[['입력',x[1]],['출력',x[3]===null?'실행 중이에요.':'정상적으로 끝났어요.']],response:[['응답',x[1]+'을 마쳤어요. 결과를 카드에 남겼어요.']],waitstep:[['상태','내 답변을 기다리고 있어요. 이 단계에서는 모델을 호출하지 않아요.']],error:[['출력',x[1]]]})[x[0]];
+const useLine=u=>'<b>'+esc(u.model)+'</b> · 호출 #'+u.n+' · 입력 '+cnt(u.input)+' (캐시 85%) · 출력 '+cnt(u.output)+' · '+money(u.usd);
+const said=(s,x)=>x[0]==='response'||x[0]==='waitstep'?s.messages.filter(m=>m[0]==='bot').at(-1)?.[1]:'';
+function pane(s,x){const n=x.u?s.steps.filter(y=>y.u===x.u).length:0;return '<div class="pn"><div class="sm mut">'+(x.u?useLine(x.u)+(n>1?' · 단계 '+n+'개가 함께 쓴 호출':''):'모델 호출 없음')+'</div>'+parts(x).map(([l,t])=>'<div><div class="xs mut">'+l+'</div>'+(l==='입력'||l==='출력'?'<pre>'+esc(t)+'</pre>':'<div class="pre">'+esc(t)+'</div>')+'</div>').join('')+(said(s,x)&&!TXT[x[1]]?'<div><div class="xs mut">대화</div><div class="pre">'+esc(said(s,x))+'</div></div>':'')+'<div><button class="lnk" data-talk="'+s.id+'">전체 대화 열기</button></div></div>'}
+function steps(s,left=0){const last=s.turns.length-1;return '<div class="sts" style="margin-left:'+left+'px"><div class="row sm mut">'+av(s.bot,18)+esc(who(s.bot))+' · '+s.tool+' · '+esc(modelOf(s))+' · '+money(s.usd)+'<button class="lnk sp" data-talk="'+s.id+'">대화 열기</button></div>'+s.turns.map((q,t)=>{const k=s.id+':'+t,all=s.steps.map((x,i)=>[x,i]).filter(([x])=>x.t===t),o=openTn.has(k)?openTn.get(k):t===last,cs=calls(s,t),a=all[0]?.[0][2]??now,z=all.length?all.at(-1)[0][3]??now:now,more=openMo.has(k),vis=more?all:all.slice(-5),from=vis[0]?.[0][2]??now,w=Math.max(1,z-from);return '<section class="tn"><button class="th" data-tn="'+k+'" aria-expanded="'+o+'">'+ic(o?'down':'chev')+'<b>Turn '+(t+1)+'</b><span class="el g">'+esc(q)+'</span><span class="mut">'+all.length+'단계 · '+dur(z-a)+' · '+cnt(cs.reduce((n,u)=>n+u.input+u.output,0))+' tok · '+money(cs.reduce((n,u)=>n+u.usd,0))+'</span></button>'+(o?'<div class="pre me2">'+esc(q)+'</div>'+(all.length>vis.length?'<button class="lnk" data-mo="'+k+'">이전 '+(all.length-vis.length)+'개 더 보기</button>':'')+vis.map(([x,i])=>{const key=s.id+':'+i,on=openSt===key;return '<button class="st" data-step="'+key+'" aria-expanded="'+on+'"><span class="el">'+esc(x[1])+'</span><span class="trk"><i class="'+x[0]+'" style="left:'+(x[2]-from)/w*100+'%;width:'+Math.max(1,((x[3]??now)-x[2])/w*100)+'%"></i></span><span class="mut">'+dur((x[3]??now)-x[2])+'</span><span class="mut">'+(x.u?money(x.u.usd):'')+'</span></button>'+(on?pane(s,x):'')}).join(''):'')+'</section>'}).join('')+'</div>'}
+sessions.forEach(price);
+// 에픽 종합 계획 ----------------------------------------------------------------
+card('m1').plan={v:2,ok:2,body:'## 범위\n- 40초가 넘는 요청과 과부하 상황만 다뤄요.\n- DB의 성능 개선은 하지 않아요.\n\n## 순서\n1. 재현 테스트\n2. timeout 정리\n3. 요청 제한\n4. 대시보드는 언제든 시작할 수 있어요.\n\n## 함께 쓰는 파일과 번호\n- config/api.yaml: 2번과 3번이 함께 고쳐서 순서대로 머지해요.\n- migration은 만들지 않아요.\n\n## 위험\n- 응답 형식이 바뀌면 기존 호출자가 깨져요. 형식은 유지해요.'};
+card('m2').plan={v:1,ok:1,body:'## 범위\n- 보스 한 마리와 전투 한 판만 만들어요.\n\n## 순서\n1. 공격 패턴과 예고 효과를 함께 진행해요.\n2. 마지막에 플레이 테스트로 확인해요.'};
+card('m3').plan={v:1,ok:1,body:'## 범위\n- 생성 품질은 바꾸지 않아요.\n\n## 순서\n1. 의존성 이미지를 분리해요.\n2. 동시 처리 한도를 실험해요.'};
+const planOf=c=>c.plan||(c.plan={v:1,ok:1,body:c.thread.filter(e=>e.type==='doc').at(-1)?.body||'## 범위\n- 계획하면서 정해요.\n\n## 순서\n- 태스크를 나눈 뒤 적어요.'}),stage=c=>cols.find(x=>x[0]===c.col)[1],when=e=>e.ago<1?'방금':e.ago<60?Math.floor(e.ago)+'분 전':Math.floor(e.ago/60)+'시간 전';
+function planMd(c){const all=[c,...kids(c.id)].flatMap(k=>k.thread.map(e=>[k,e])).sort((a,b)=>b[1].ago-a[1].ago);return '# '+c.title+'\n\n## 목표\n'+c.goal+'\n\n'+planOf(c).body+'\n\n## 완료 조건\n'+c.crit.map(x=>'- ['+(x[1]?'x':' ')+'] '+x[0]+' ('+x[2]+')').join('\n')+'\n\n## 작업\n'+kids(c.id).map(k=>{const s=cs(k.id)[0];return '- ['+(k.col==='done'?'x':' ')+'] '+k.title+'\n  - 단계: '+stage(k)+'\n  - 담당: '+who(k.bot)+(s?'\n  - 세션: '+s.tool+' · '+s.title+'\n  - 모델: '+modelOf(s):'')+(k.deps.length?'\n  - 선행: '+k.deps.map(d=>card(d).title).join(', '):'')}).join('\n')+'\n\n## 결정\n'+(all.filter(x=>x[1].type==='decision').map(([k,e])=>'- '+when(e)+' '+who(e.by)+': '+e.body).join('\n')||'- 없음')+'\n\n## 진행 기록\n'+all.map(([k,e])=>'- '+when(e)+' '+who(e.by)+' · '+k.title+': '+(e.title||e.body.split('\n')[0])).join('\n')}
+function tower(c){const p=planOf(c),ks=kids(c.id),dn=ks.filter(k=>k.col==='done').length,ds=[c,...ks].flatMap(k=>k.thread.filter(e=>e.type==='decision').map(e=>[k,e])).sort((a,b)=>a[1].ago-b[1].ago);return '<section class="sec" data-tower><div class="row"><h3 style="margin:0">종합 계획</h3><span class="xs mut">v'+p.v+(p.ok===p.v?' · 승인됨':'')+'</span>'+(p.ok===p.v?'':'<span class="cnt">승인 필요</span>')+'<span class="sp"></span>'+[['view','계획'],['md','Markdown'],['edit','수정']].map(x=>'<button class="chip" data-pt="'+x[0]+'" aria-pressed="'+(planT===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+(planT==='md'?'<pre class="md">'+esc(planMd(c))+'</pre>':planT==='edit'?'<form data-plan="'+c.id+'" style="margin-top:9px"><textarea class="ed" name="text" rows="14" data-keep="plan-'+c.id+'" aria-label="종합 계획 본문">'+esc(p.body)+'</textarea><div class="row" style="margin-top:8px"><span class="sm mut">작업 상태와 결정은 카드에서 자동으로 모아요</span><button class="btn pri sp">새 버전 저장</button></div></form>':'<div class="pb">'+p.body.split('\n').map(l=>l.startsWith('## ')?'<h4>'+esc(l.slice(3))+'</h4>':l?'<div>'+esc(l)+'</div>':'').join('')+'</div>'+(p.ok===p.v?'':'<button class="btn pri" data-planok="'+c.id+'">이 버전 승인</button>')+'<h4>작업 '+dn+'/'+ks.length+'</h4><div class="tx"><table class="tb"><thead><tr><th>태스크</th><th>단계</th><th>담당</th><th>모델</th><th>먼저 끝나야 할 일</th></tr></thead><tbody>'+ks.map(k=>{const s=cs(k.id)[0];return '<tr data-card="'+k.id+'" tabindex="0"><td>'+esc(k.title)+'</td><td>'+stage(k)+'</td><td>'+esc(who(k.bot))+'</td><td class="mut">'+(s?esc(modelOf(s)):'시작 전')+'</td><td class="mut">'+(k.deps.map(d=>esc(card(d).title)).join(', ')||'없음')+'</td></tr>'}).join('')+'</tbody></table></div>'+(ds.length?'<h4>결정</h4>'+ds.map(([k,e])=>'<div class="sm" style="padding:2px 0"><b>'+esc(who(e.by))+'</b> '+esc(e.body)+' <span class="mut">'+when(e)+'</span></div>').join(''):''))+'</section>'}
+function extra(d){if(d.tn){const[a,b]=d.tn.split(':'),o=openTn.has(d.tn)?openTn.get(d.tn):+b===ses(a).turns.length-1;openTn.set(d.tn,!o)}else if(d.mo)openMo.add(d.mo);else if(d.step)openSt=openSt===d.step?null:d.step;else if(d.pt)planT=d.pt;else if(d.planok){const c=card(d.planok);c.plan.ok=c.plan.v;add(c,'me','decision','종합 계획 v'+c.plan.v+'을 승인했어요.',0)}else if(d.projset){projForm(d.projset);return true}else if(d.pin){const s=ses(d.pin);setPin(s,s.pin==null)}else if(d.act==='hosts'){modal={k:'hosts'};chatS=null}else if(d.act==='newproj'){projForm();return true}else if(d.act==='newses'){newSes();return true}else return false;render();return true}
+document.addEventListener('submit',e=>{const f=e.target,d=f.dataset,v=n=>f.elements[n].value.trim();if(d.addhost!==undefined){e.preventDefault();if(!v('name'))return;hosts.push({id:v('name'),name:v('name'),ok:0,tools:'연결 확인 전',note:'예시 화면이라 실제로 접속하지 않아요'});f.elements.name.value='';render()}if(d.plan){e.preventDefault();const c=card(d.plan),t=f.elements.text.value;if(t!==c.plan.body){c.plan.body=t;c.plan.v++;add(c,'me','note','종합 계획을 v'+c.plan.v+'로 고쳤어요.',0)}planT='view';f.elements.text.value=f.elements.text.defaultValue;render()}});
+
+document.addEventListener('click',e=>{if(e.target.dataset?.act==='ov'){modal=null;return render()}const t=e.target.closest('button,tr[data-card]');if(!t)return;const d=t.dataset;if(t.closest('#cost')&&!d.card&&!d.act)return costClick(d);if(extra(d))return;
+if(d.act==='new')return newTask();if(d.act==='newbot')return newBot();if(d.act==='cancel')return $('#dialog').close();if(d.act==='close'){modal=null;return render()}if(d.act==='back'){chatS=null;return render()}if(d.act==='cost'){cost=!cost;return render()}if(d.act==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';return}
+if(d.view){view=d.view;render();$('#view').scrollTop=0;return}if(d.proj){if(view!=='sessions'&&view!=='board'){view='board';project=d.proj}else project=project===d.proj?'all':d.proj;return render()}if(d.filter){filter=d.filter;return render()}if(d.card)return show('card',d.card);if(d.bot)return show('bot',d.bot);if(d.ses){selS=d.ses;if(view!=='sessions'){project='all';sf='all';sTab='chat'}modal=null;view='sessions';return render()}if(d.sf){sf=d.sf;return render()}if(d.stab){sTab=d.stab;return render()}if(d.talk){if(modal)chatS=d.talk;else{selS=d.talk;sTab='chat'}return render()}if(d.exp){openS.has(d.exp)?openS.delete(d.exp):openS.add(d.exp);return render()}if(d.doc){openD.has(d.doc)?openD.delete(d.doc):openD.add(d.doc);return render()}if(d.bt){botT=d.bt;return render()}
+if(d.yes)return answer(d.yes,true);if(d.no)return answer(d.no,false);if(d.dele){by(requests,d.dele).manager=true;toast('매니저에게 결정을 맡겼어요');return render()}if(d.wake)return wake(card(d.wake));if(d.start){const c=card(d.start);c.col='build';run(c);toast('새 세션을 시작했어요');return render()}
+if(d.link){const[a,b]=d.link.split(':');return link(a,b)}if(d.hide){ses(d.hide).hide=1;toast('카드 없이 두었어요');return render()}if(d.adopt){const s=ses(d.adopt);s.ext=0;s.p=null;if(s.card)s.bot=card(s.card).bot;else s.bot=proj({x1:'shop',x2:'game',x3:'map'}[s.id]).pm;toast('이제 이 앱에서 대화할 수 있어요');return render()}if(d.mkcard){const s=ses(d.mkcard),c=C('c'+Date.now(),s.p,'task',null,s.title,'build',bots.find(b=>b.project===s.p&&!b.mgr).id,'기존 세션에서 시작한 일이에요.',[]);cards.push(c);link(s.id,c.id);return show('card',c.id)}if(d.commit){bot(d.commit).dirty=0;toast('에이전트 변경을 커밋했어요');return render()}
+if(d.promote){const c=card(d.promote),ss=cs(c.id),k=C('p'+Date.now(),c.p,'task',c.id,c.title+' · 첫 태스크',c.col,c.bot,c.goal,c.crit.map(x=>[...x]),[],{deps:c.deps,appr:c.appr});if(c.parent){k.parent=c.parent;toast('이미 에픽에 속한 태스크라서 같은 에픽에 새 태스크를 추가했어요');k.title='이어지는 작업';k.col='todo';k.deps=[c.id];cards.push(k);return render()}cards.push(k);ss.forEach(s=>s.card=k.id);requests.filter(r=>r.c===c.id).forEach(r=>r.c=k.id);c.kind='epic';c.col='build';c.deps=[];c.bot=proj(c.p).pm;toast('에픽으로 바꾸고 기존 작업은 첫 태스크로 옮겼어요');return render()}
+if(d.stop){const s=ses(d.stop);end(s);s.state='interrupted';return render()}if(d.resume){const s=ses(d.resume);s.state='running';step(s,'thinking','이전 작업 확인');return render()}if(d.newses){const b=bot(d.newses),s=S('n'+Date.now(),null,b.id,b.tool,'새 대화','idle',null,null,[],[]);sessions.push(s);selS=s.id;project='all';sf='all';sTab='chat';modal=null;view='sessions';return render()}});
+document.addEventListener('submit',e=>{const f=e.target,d=f.dataset;if(d.chat){e.preventDefault();const s=ses(d.chat),v=f.elements.text.value.trim();if(!v)return;f.elements.text.value='';if(requests.some(r=>r.s===s.id)){s.queue.push(v);toast('요청에 답한 뒤 전달할게요');return render()}s.messages.push(['me',v]);end(s);s.turns.push(v);s.state='running';step(s,'thinking','새 지시 반영');render();setTimeout(()=>{s.messages.push(['bot','지시를 확인했어요. 현재 작업에 반영할게요.']);render()},900)}if(d.thread){e.preventDefault();const v=f.elements.text.value.trim();if(!v)return;f.elements.text.value='';add(card(d.thread),'me','comment',v,0);render()}if(d.save){e.preventDefault();const[b,k]=d.save.split(':');if(bot(b)[k]!==f.elements.text.value)bot(b).dirty=1;bot(b)[k]=f.elements.text.value;f.elements.text.blur();toast('저장했어요. 새 세션부터 적용돼요');render()}});
+
+document.addEventListener('change',e=>{const q=e.target.dataset;if(q.pickcard&&e.target.value)return link(q.pickcard,e.target.value);if(q.attach&&e.target.value)return link(e.target.value,q.attach);if(e.target.dataset.level){proj(e.target.dataset.level).level=+e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!$('#dialog').open){chatS?chatS=null:modal=null;render()}if(e.key==='Enter'&&e.target.matches?.('tr[data-card]'))show('card',e.target.dataset.card);if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.closest?.('form[data-chat]')&&e.target.name==='text'){e.preventDefault();e.target.form.requestSubmit()}});
+// 누르고 있는 버튼을 다시 그리면 클릭이 사라지므로, 손을 뗄 때까지 자동 갱신을 미뤄요.
+let held=false;document.addEventListener('pointerdown',()=>held=true,true);['pointerup','pointercancel'].forEach(x=>window.addEventListener(x,()=>setTimeout(()=>held=false),true));
+const cyc=[['tool','관련 파일 읽기'],['thinking','다음 단계 판단'],['tool','코드 수정'],['tool','테스트 실행'],['response','진행 상황 정리']];let tick=0;
+setInterval(()=>{now+=10;tick++;sessions.forEach((s,i)=>{if(s.state!=='running')return;const x=s.steps.at(-1);if(s.queue.length&&!requests.some(r=>r.s===s.id)){const q=s.queue.shift();s.messages.push(['me',q]);end(s);s.turns.push(q);step(s,'thinking','새 지시 반영')}else if(x&&now-x[2]>90+i%5*20&&(tick+i)%4===0){const y=cyc[(tick+i)%5];step(s,y[0],y[1])}});cards.forEach(c=>c.thread.forEach(t=>t.ago+=1/6));if(tick%6===0)requests.forEach(r=>r.wait++);if(!held&&!dragId&&!$('#dialog').open&&document.activeElement?.tagName!=='SELECT')render()},2000);
+if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.theme='dark';
+render();
+</script>
+</body>
+</html>

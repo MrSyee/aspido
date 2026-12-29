@@ -1,0 +1,9 @@
+[package]
+name = "aspido-daemon"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "agentd"
+path = "src/main.rs"
