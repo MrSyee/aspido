@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { listSessions } from "../../api/sessions";
 import type { SessionList } from "../../api/sessions";
+import { REFRESH_INTERVAL_MS, createSingleFlight } from "../../refresh";
 import { SessionsView, initialFilters } from "./view";
 import type { SessionFilters } from "./view";
-
-export const REFRESH_INTERVAL_MS = 5_000;
 
 export function SessionsScreen() {
   const [data, setData] = useState<SessionList | null>(null);
@@ -12,22 +11,20 @@ export function SessionsScreen() {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const inFlight = useRef(false);
-
-  const refresh = useCallback(async () => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    try {
-      const next = await listSessions();
-      setData(next);
-      setNow(Date.now());
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      inFlight.current = false;
-    }
-  }, []);
+  const refresh = useMemo(
+    () =>
+      createSingleFlight(async () => {
+        try {
+          const next = await listSessions();
+          setData(next);
+          setNow(Date.now());
+          setError(false);
+        } catch {
+          setError(true);
+        }
+      }),
+    [],
+  );
 
   useEffect(() => {
     void refresh();

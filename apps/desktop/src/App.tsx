@@ -22,8 +22,8 @@ export function App() {
                 aria-current={screen.id === active.id ? "page" : undefined}
                 onClick={() => setActiveId(screen.id)}
               >
-                <span aria-hidden="true">◉</span>
-                {screen.label}
+                <span className="nav-glyph" aria-hidden="true">◉</span>
+                <span className="nav-label">{screen.label}</span>
               </button>
             </li>
           ))}

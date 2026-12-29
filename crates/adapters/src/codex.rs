@@ -1,24 +1,6 @@
 use super::reader::{content_text, excerpt, normalize_whitespace, session_id};
 use aspido_core::{Provider, Session, SessionState};
 use serde_json::Value;
-use std::io::BufRead;
-
-pub(crate) fn native_id_from_prefix(path: &std::path::Path) -> Option<String> {
-    let file = std::fs::File::open(path).ok()?;
-    let mut reader = std::io::BufReader::new(file);
-    let mut line = String::new();
-    reader.read_line(&mut line).ok()?;
-    let value: Value = serde_json::from_str(&line).ok()?;
-    (value.get("type").and_then(Value::as_str) == Some("session_meta"))
-        .then(|| {
-            value
-                .pointer("/payload/id")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        })
-        .flatten()
-}
-
 pub(crate) fn has_boundary(records: &[Value]) -> bool {
     records.iter().any(|record| boundary(record).is_some())
 }

@@ -58,6 +58,8 @@ pub struct SessionReader {
     cache: HashMap<PathBuf, CachedFile>,
     codex_title_signature: Option<FileSignature>,
     codex_titles: HashMap<String, String>,
+    #[cfg(test)]
+    parsed_files: usize,
 }
 
 impl SessionReader {
@@ -67,6 +69,8 @@ impl SessionReader {
             cache: HashMap::new(),
             codex_title_signature: None,
             codex_titles: HashMap::new(),
+            #[cfg(test)]
+            parsed_files: 0,
         }
     }
 
@@ -95,23 +99,20 @@ impl SessionReader {
                 .filter(|entry| entry.signature == signature);
             if let Some(entry) = reusable {
                 match &entry.result {
-                    CachedResult::Session(session) => sessions.push(session.clone()),
+                    CachedResult::Session(session) => {
+                        sessions.push(self.apply_codex_title(session.clone()))
+                    }
                     CachedResult::Unreadable => unreadable_files += 1,
                 }
                 continue;
             }
 
             let is_codex = path.starts_with(&self.roots.codex_dir);
-            let parsed = if is_codex {
-                let id = codex::native_id_from_prefix(&path);
-                let title = id
-                    .as_deref()
-                    .and_then(|id| self.codex_titles.get(id))
-                    .map(String::as_str);
-                inspect_file(&path, metadata.len(), true, title)
-            } else {
-                inspect_file(&path, metadata.len(), false, None)
-            };
+            #[cfg(test)]
+            {
+                self.parsed_files += 1;
+            }
+            let parsed = inspect_file(&path, metadata.len(), is_codex);
             let result = match parsed {
                 Ok(session) => CachedResult::Session(session),
                 Err(()) => {
@@ -121,7 +122,7 @@ impl SessionReader {
             };
             if matches!(result, CachedResult::Session(_)) {
                 if let CachedResult::Session(session) = &result {
-                    sessions.push(session.clone());
+                    sessions.push(self.apply_codex_title(session.clone()));
                 }
             }
             self.cache.insert(path, CachedFile { signature, result });
@@ -166,8 +167,6 @@ impl SessionReader {
             return;
         }
         self.codex_titles.clear();
-        self.cache
-            .retain(|path, _| !path.starts_with(&self.roots.codex_dir));
         if let Ok(file) = File::open(&path) {
             for line in BufReader::new(file).lines().map_while(Result::ok) {
                 let Ok(value) = serde_json::from_str::<Value>(&line) else {
@@ -184,6 +183,20 @@ impl SessionReader {
             }
         }
         self.codex_title_signature = signature;
+    }
+
+    fn apply_codex_title(&self, mut session: Session) -> Session {
+        if session.provider == Provider::Codex {
+            if let Some(title) = self.codex_titles.get(&session.native_id) {
+                session.title = title.clone();
+            }
+        }
+        session
+    }
+
+    #[cfg(test)]
+    fn parsed_files(&self) -> usize {
+        self.parsed_files
     }
 }
 
@@ -220,12 +233,7 @@ fn file_signature(metadata: &fs::Metadata) -> FileSignature {
     }
 }
 
-fn inspect_file(
-    path: &Path,
-    length: u64,
-    is_codex: bool,
-    codex_title: Option<&str>,
-) -> Result<Session, ()> {
+fn inspect_file(path: &Path, length: u64, is_codex: bool) -> Result<Session, ()> {
     let prefix = read_prefix(path).map_err(|_| ())?;
     let mut window = length.min(INITIAL_TAIL_BYTES);
     let tail = loop {
@@ -242,7 +250,7 @@ fn inspect_file(
     };
     let last_activity_at = latest_timestamp(prefix.iter().chain(tail.iter())).ok_or(())?;
     let mut session = if is_codex {
-        codex::parse(&prefix, &tail, codex_title).ok_or(())?
+        codex::parse(&prefix, &tail, None).ok_or(())?
     } else {
         claude::parse(&prefix, &tail, path).ok_or(())?
     };
@@ -353,5 +361,50 @@ mod tests {
         assert!(value.starts_with("one two "));
         assert!(value.ends_with('…'));
         assert_eq!(value.chars().count(), 121);
+    }
+
+    #[test]
+    fn session_index_change_keeps_session_cache_and_updates_title() {
+        let home =
+            std::env::temp_dir().join(format!("aspido-title-cache-test-{}", std::process::id()));
+        let session = home.join(".codex/sessions/2026/12/29/rollout-cache.jsonl");
+        std::fs::create_dir_all(session.parent().expect("session parent")).expect("create dirs");
+        let stamp = "2026-12-29T12:00:00Z";
+        let records = [
+            serde_json::json!({"timestamp": stamp, "type": "session_meta", "payload": {
+                "id": "cache-fixture", "cwd": "/fixture/project"
+            }}),
+            serde_json::json!({"timestamp": stamp, "type": "event_msg", "payload": {
+                "type": "task_complete"
+            }}),
+        ];
+        let body = records
+            .iter()
+            .map(|record| serde_json::to_string(record).expect("record"))
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n";
+        std::fs::write(&session, body).expect("write session");
+        let index = home.join(".codex/session_index.jsonl");
+        std::fs::write(
+            &index,
+            "{\"id\":\"cache-fixture\",\"thread_name\":\"First fixture title\"}\n",
+        )
+        .expect("write first title");
+
+        let mut reader = SessionReader::new(SessionRoots::under(&home));
+        let first = reader.list(1_798_545_600_000);
+        assert_eq!(first.sessions[0].title, "First fixture title");
+
+        std::fs::write(
+            &index,
+            "{\"id\":\"cache-fixture\",\"thread_name\":\"A longer updated fixture title\"}\n",
+        )
+        .expect("write updated title");
+        let second = reader.list(1_798_545_600_000);
+        assert_eq!(second.sessions[0].title, "A longer updated fixture title");
+        assert_eq!(reader.parsed_files(), 1);
+        assert_eq!(reader.cache.len(), 1);
+        std::fs::remove_dir_all(home).expect("clean test home");
     }
 }

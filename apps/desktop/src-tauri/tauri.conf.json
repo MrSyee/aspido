@@ -15,12 +15,12 @@
         "title": "Aspido",
         "width": 1180,
         "height": 760,
-        "minWidth": 760,
+        "minWidth": 520,
         "minHeight": 520
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; form-action 'self'"
     }
   },
   "bundle": {

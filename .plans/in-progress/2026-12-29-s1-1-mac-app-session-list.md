@@ -196,7 +196,7 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
   - Acceptance: Acceptance criteria 3~6번을 만족해요. 프로젝트별 묶음, 도구·상태 필터, 서브에이전트 접기, 읽지 못한 파일 수, 5초 폴링의 겹침 방지, 키보드 이동, 밝고 어두운 화면을 확인해요. 메뉴에는 실제로 등록한 세션 화면만 보여요.
   - Verify: `pnpm test && pnpm typecheck`, 합성 기록을 넣은 빌드 앱에서 키보드·테마·자동 새로고침 확인, `ui-capture: after`에 맞춘 합성 화면 캡처
   - Files: `apps/desktop`
-- [ ] Task 4: CI, 문서, 실제 기록 확인
+- [x] Task 4: CI, 문서, 실제 기록 확인
   - Acceptance: PR에서 Verification 명령과 `verify` 작업이 모두 통과하고, 실제 기록과 비교한 결과가 Acceptance criteria 2번을 만족해요. 실제 기록과 비교한 결과에는 최근 14일 상위 세션 수, 서브에이전트 수, 제목 차이만 적고 내용이나 경로는 적지 않아요. 처음 목록을 읽는 시간도 측정해요.
   - Verify: `gh pr checks <PR> --watch`를 한 번 실행하고, 같은 시각의 합성 없는 읽기 결과와 원본 파일의 개수·제목 후보를 대조
   - Files: `.github/workflows/ci.yml`, `README.md`, `apps/desktop/README.md`
@@ -213,9 +213,9 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
 
 ## Handoff
 
-- Status: waiting for Gate 1 approval
-- 승인할 범위: 위 Gate 1 설계 결정, `time` 직접 의존성, GitHub PR과 `macos-15`의 `verify` CI 작업
-- 추천안: 제시한 타입과 판정 규칙, 단일 화면 등록표, 단일 `verify` 작업을 승인해 주세요.
+- Status: waiting for re-review
+- 반영한 리뷰: P1 1건, P2 2건, P3 2건을 모두 수정했어요.
+- 다음 단계: 새 CI 결과를 확인하고 같은 리뷰어의 재리뷰를 기다려요.
 
 ## Progress Log
 
@@ -226,3 +226,6 @@ cd apps/desktop && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck
 - 2026-12-29: Task 2를 마쳤어요. 공통 타입과 최근 세션 읽기를 구현하고 `cargo test -p aspido-core -p aspido-adapters`, `cargo clippy -p aspido-core -p aspido-adapters --all-targets -- -D warnings`가 통과했어요. 합성 기록으로 주입 메시지 제외, 제목 우선순위, 파일 변경 없는 20분 경계, 마지막 활동 시각 기준 14일 필터, 상태, 서브에이전트, 중복 ID, 깨진 파일을 검사했어요.
 - 2026-12-29: Task 3을 마쳤어요. `cargo test -p aspido-desktop`, `cargo clippy -p aspido-desktop --all-targets -- -D warnings`, `pnpm test`, `pnpm typecheck`, `pnpm tauri build --bundles app`이 통과했어요. 합성 기록으로 펼치기와 도구 필터, Tab 키 이동을 확인하고 화면 캡처를 만들었어요. 실제 기록으로 앱을 12초 이상 열어 둔 뒤 직접 띄운 프로세스만 종료했어요. 처음 목록은 release 실행에서 2,879ms, 두 번째는 170ms였고 상위 작업 177개, 서브에이전트 58개, 읽지 못한 파일 0개를 확인했어요.
 - 2026-12-29: Task 4의 CI와 문서를 추가하고 로컬 전체 검사를 실행했어요. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, 스키마 오류 19개 확인, `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm typecheck`, `pnpm tauri build --bundles app`이 통과했어요. 실제 기록 확인은 같은 날 다시 실행했을 때 상위 작업 178개, 서브에이전트 58개, 읽지 못한 파일 0개, 첫 읽기 3,112ms였어요. PR CI 결과를 확인한 뒤 Task 4와 카드를 완료로 옮겨요.
+- 2026-12-29: Task 4를 마쳤어요. PR의 `verify` 작업이 고정 SHA `a8af88de09033d056e08fd4183d24df14012fa65`에서 12분 3초 만에 통과했어요. 합성 화면 캡처는 [PR 댓글 8182686100](https://github.com/MrSyee/aspido/pull/1#issuecomment-8182686100)에 첨부했어요. 리뷰가 끝날 때까지 카드는 `in-progress/`에 둬요.
+- 2026-12-29: 리뷰 발견 사항을 모두 수정했어요. `list_sessions`는 공유 `Arc<Mutex<_>>`와 `spawn_blocking`으로 옮기고 화면 폴링에 단일 실행 제한을 적용했어요. Codex 제목 색인 변경 때 세션 파일 캐시를 유지하고 대체 제목 위에 새 제목만 적용했으며, 회귀 테스트로 재파싱 횟수가 늘지 않는 것을 확인했어요. 번들 CSP는 자체 스크립트·스타일·이미지와 Tauri IPC만 허용하고, 프로젝트 식별자는 안전한 순번으로 바꿨어요. ADR의 잘못된 대안명과 좁은 화면 메뉴 아이콘도 고쳤어요. 전체 Rust·화면 검사, 스키마 검사, `pnpm audit`(취약점 없음), 일반 `Aspido.app` 빌드가 통과했고 `cargo-audit`은 설치돼 있지 않아 실행하지 않았어요.
+- 2026-12-29: 합성 HOME으로 밝은·어두운 테마 번들을 각각 실행해 1180×760 창과 CSP 거부 로그 없음, 빈 오류 출력을 확인했어요. 개발 화면에서는 두 테마와 640px 화면을 확인했고 가로 넘침은 없었어요. 본문 대비는 밝은 화면 15.21:1·어두운 화면 13.19:1, 보조 글자는 5.44:1·7.48:1이었어요. 안전한 프로젝트 ID, 중복 ID 없음, 모든 버튼 이름과 라벨 참조, Tab 순서 `실행 도구 → 상태 → 하위 작업 펼치기 → 세션`을 확인했어요. 합성 300파일 트리에 활성 쓰기를 넣은 30회 폴링은 첫 읽기 99.23ms, 중앙값 7.67ms, 최대 18.93ms였어요.

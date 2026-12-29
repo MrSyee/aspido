@@ -110,10 +110,11 @@ export function SessionsView({ data, error, filters, expanded, now, onFiltersCha
       {!data && !error ? <p className="empty">세션을 불러오고 있어요.</p> : null}
       {data && groups.length === 0 ? <p className="empty">조건에 맞는 세션이 없어요.</p> : null}
       <div className="project-list">
-        {groups.map((group) => (
-          <section className="project" key={group.key} aria-labelledby={`project-${group.key}`}>
+        {groups.map((group, index) => {
+          const headingId = `project-${index}`;
+          return <section className="project" key={group.key} aria-labelledby={headingId}>
             <div className="project-header">
-              <h2 id={`project-${group.key}`} title={group.key}>{group.name}</h2>
+              <h2 id={headingId} title={group.key}>{group.name}</h2>
               <span>{group.sessions.length}개 작업</span>
             </div>
             <div className="session-list">
@@ -127,8 +128,8 @@ export function SessionsView({ data, error, filters, expanded, now, onFiltersCha
                 </details>
               ) : null}
             </div>
-          </section>
-        ))}
+          </section>;
+        })}
       </div>
     </section>
   );
