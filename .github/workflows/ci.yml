@@ -45,7 +45,8 @@ jobs:
           sqlite_status=$?
           set -e
           runtime_errors=$(grep -c '^Runtime error near line' /tmp/aspido-schema.err || true)
-          echo "sqlite3 exit=$sqlite_status runtime_errors=$runtime_errors"
+          echo "sqlite3 $(sqlite3 --version | cut -d ' ' -f 1), exit=$sqlite_status runtime_errors=$runtime_errors"
+          sed -n '1,3p' /tmp/aspido-schema.err
           test "$runtime_errors" -eq 19
           grep -Fq 'EXPECT 19 ERRORS BELOW' /tmp/aspido-schema.out
           grep -Fq 'DONE WITH EVIDENCE|done' /tmp/aspido-schema.out
