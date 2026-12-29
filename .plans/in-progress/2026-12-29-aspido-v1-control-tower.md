@@ -52,6 +52,8 @@ source: ../../docs/product-plan.md
 - 컨트롤타워 세션은 Progress Log에 적어요. 구현은 하지 않고 오더, Gate 판단, 머지 뒤 확인을 맡아요.
 - 작업마다 화면에 보이는 새 워커 세션, 브랜치, worktree, PR을 하나씩 만들어요. 이슈 트래커는 쓰지 않고 이 카드와 작업별 상세 카드로 관리해요.
 - 워커는 PR을 먼저 만들고 리뷰와 CI를 진행해요. 컨트롤타워는 승인할 커밋을 고정해 Gate 2를 판단해요.
+- 워커는 Gate 1, 구현 시작, PR 생성, 리뷰 요청, 수정 완료, Gate 2, 머지, 막힘을 컨트롤타워 thread로 보고하고 전송 성공을 확인해요. 보고에는 `STAGE`, 작업, 결과, 근거, 필요한 답을 적어요. 모든 워커 오더에 이 규칙을 넣어요.
+- 컨트롤타워는 보고만 기다리지 않고 워커 상태를 직접 확인해요. 보고 없이 끝난 워커는 마지막 답변을 읽고 이어서 진행하게 해요.
 - 리뷰에서 고칠 점이 나오면 같은 워커가 고쳐요. 같은 문제로 세 번 멈추면 새 워커에게 넘기거나 사용자에게 알려요.
 
 ### Shared files and migration numbers
@@ -87,12 +89,13 @@ source: ../../docs/product-plan.md
 ## Tasks
 
 - [ ] Task: S1-1 Mac 앱과 기본 세션 목록
-  - Stage: todo
-  - Session:
+  - Stage: implementing
+  - Session: codex:01a2c109-c70f-7d33-9803-f8c8651fff38
   - Card: [상세 계획](../backlog/2026-12-29-s1-1-mac-app-session-list.md)
-  - MR:
+  - MR: [#1](https://github.com/MrSyee/aspido/pull/1)
   - Model: deepseek-v4.1-flash xhigh, 리뷰는 gemini-4-neon medium
-  - Branch:
+  - Branch: feat/s1-1-mac-app-session-list
+  - Blocked: GitHub workflow 파일을 PR 브랜치에 올리지 못해 원격 CI를 시작하지 못했어요.
   - 선행: 없음
   - Acceptance: `Aspido.app`을 빌드해서 열면 이 Mac의 최근 Codex와 Claude Code 세션이 프로젝트 폴더별로 보여요. 기록 파일은 읽기만 해요.
   - Verify: `cargo test --workspace`, 화면 테스트, 빌드한 앱을 열어 실제 세션과 비교
@@ -113,7 +116,7 @@ source: ../../docs/product-plan.md
 - [ ] Task: S1-3 SQLite 저장과 스키마 보완
   - Stage: todo
   - Session:
-  - Card:
+  - Card: [상세 계획](../backlog/2026-12-29-s1-3-sqlite-store.md)
   - MR:
   - Model: deepseek-v4.1-flash xhigh, 리뷰는 gemini-4-neon medium
   - Branch:
@@ -301,12 +304,13 @@ source: ../../docs/product-plan.md
 - 2026-12-29: 작업마다 브랜치와 GitHub PR을 만들고, S1-1에서 GitHub Actions로 Rust 검사, 화면 빌드, 스키마 검사를 추가해요. PR 담당자는 `MrSyee`예요.
 - 2026-12-29: 사용자가 계획 승인(Gate 1)과 머지(Gate 2)를 컨트롤타워에 맡겼어요. 자리를 비운 동안 필요한 작은 화면 결정과 의존성은 컨트롤타워가 정하고 이 카드에 이유를 남겨요. 제품 방향이나 단계 범위를 바꾸는 결정, 데이터 삭제, 보안 경계 변경, 서버 접속은 사용자에게 물어요.
 - 2026-12-29: 앞 차수를 머지하고 확인하면 다음 차수를 이어서 시작해요. 사용자의 앱 사용 의견은 받는 대로 다음 작업에 반영해요. 새 ADR은 사용자가 확인할 때까지 `proposed`로 둬요.
+- 2026-12-29: 컨트롤타워가 S1-3 상세 계획을 승인했어요. `rusqlite`의 `bundled` 기능과 개발 의존성 `tempfile`을 이 작업에 한해 허용하고, 기존 DB가 없으므로 `0001_init.sql`을 직접 고쳐요. S1-1 머지 전에는 구현하지 않아요.
 - 기획서와 시스템 설계의 단계 번호가 일부 달라요. 에이전트 설정은 기획서에서 2단계, 설계에서 3단계예요. 예약 실행과 Orca 봇 가져오기는 기획서에서 4단계, 설계에서 3단계예요. 이 카드는 기획서를 따랐고, 승인되면 설계 문서를 맞춰요.
 
 ## Handoff
 
 - Status: approved
-- Next: S1-1을 `dev-order`로 진행하고, 머지와 앱 확인이 끝나면 2차(S1-2, S1-3)를 시작해요.
+- Next: S1-1 워커가 CI 파일을 push하고 검사를 기다리고 있어요. CI와 리뷰, 머지, 앱 확인이 끝나면 2차(S1-2, S1-3)를 시작해요. S1-3 상세 계획은 승인됐어요.
 
 ## Progress Log
 
@@ -315,3 +319,9 @@ source: ../../docs/product-plan.md
 - 2026-12-29: 첫 작업에서 앱이 나오도록 순서를 바꾸고 작업을 12개로 다시 나눴어요.
 - 2026-12-29: 워커 모델이 일반 셸과 파일 수정 도구를 쓰는지 시험해 통과했어요. 1차를 시작해요.
 - 2026-12-29: 컨트롤타워를 `codex:01a2bf4d-522e-7672-a47b-905267c2f9b2`에서 `codex:01a2c106-9dda-7451-851f-27fe397010f9`로 넘겼어요.
+- 2026-12-29: S1-1의 Gate 1을 조건부로 승인했어요. 공통 타입을 "스키마에서 고칠 것"과 맞추고, 시간 경과에 따른 상태 재계산과 제목 규칙을 보완해요. 시각 변환에 쓰는 `time` 의존성도 승인했어요.
+- 2026-12-29: 비용을 줄이려고 컨트롤타워를 `deepseek-v4.1-flash`의 `ultra` 추론 수준으로 바꿨어요. 모델 목록에 `ultra`가 있고, 이 세션의 `turn_context`와 도구 호출도 정상 동작했어요. 워커는 계속 `xhigh`예요.
+- 2026-12-29: S1-1 워커가 구현과 로컬 검사를 마치고 PR #1을 열었어요. GitHub 토큰에 `workflow` 쓰기 권한이 없어 `.github/workflows/ci.yml`만 push하지 못해 CI와 리뷰가 대기 중이에요.
+- 2026-12-29: 사용자가 GitHub 토큰에 `workflow` 쓰기 권한을 추가했어요. 하지만 이어가는 컨트롤타워 실행 환경에서는 Codex 앱 서버 소켓과 GitHub 네트워크에 접근하지 못해 워커를 다시 깨우거나 CI 파일을 push하지 못했어요.
+- 2026-12-29: 사용자가 GitHub CI 해결은 보류하고 실패 경위를 기록한 뒤 다른 작업으로 넘어가자고 정했어요. S1-1은 PR #1, 원격 HEAD `bbfb92a`, 로컬 CI 파일은 untracked 상태로 남겨요. 원격 CI, 리뷰, 머지와 앱 확인은 아직 완료하지 않았어요.
+- 2026-12-29: 실행 환경의 네트워크와 앱 서버 접근이 열려 S1-1 워커에 Gate 1 최종 승인과 CI push 재개 지시를 보냈어요.
