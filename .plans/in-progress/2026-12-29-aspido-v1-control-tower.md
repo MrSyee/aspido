@@ -88,10 +88,10 @@ source: ../../docs/product-plan.md
 
 ## Tasks
 
-- [ ] Task: S1-1 Mac 앱과 기본 세션 목록
-  - Stage: review
+- [x] Task: S1-1 Mac 앱과 기본 세션 목록
+  - Stage: done
   - Session: codex:01a2c109-c70f-7d33-9803-f8c8651fff38
-  - Card: [상세 계획](../backlog/2026-12-29-s1-1-mac-app-session-list.md)
+  - Card: [상세 계획](../complete/2026-12-29-s1-1-mac-app-session-list.md)
   - MR: [#1](https://github.com/MrSyee/aspido/pull/1)
   - Model: deepseek-v4.1-flash xhigh, 리뷰는 gemini-4-neon medium
   - Branch: feat/s1-1-mac-app-session-list
@@ -309,7 +309,7 @@ source: ../../docs/product-plan.md
 ## Handoff
 
 - Status: approved
-- Next: S1-1 워커가 CI 파일을 push하고 검사를 기다리고 있어요. CI와 리뷰, 머지, 앱 확인이 끝나면 2차(S1-2, S1-3)를 시작해요. S1-3 상세 계획은 승인됐어요.
+- Next: S1-1은 머지와 기본 브랜치 확인까지 끝났어요. 2차(S1-2, S1-3)를 준비해요. S1-3 계획은 승인됐고, S1-2 계획은 현재 main 코드에 맞는지 다시 확인한 뒤 시작해요.
 
 ## Progress Log
 
@@ -326,3 +326,5 @@ source: ../../docs/product-plan.md
 - 2026-12-29: 실행 환경의 네트워크와 앱 서버 접근이 열려 S1-1 워커에 Gate 1 최종 승인과 CI push 재개 지시를 보냈어요.
 - 2026-12-29: S1-1 PR #1의 CI가 `a8af88d`에서 통과했고, 합성 화면을 PR 댓글에 첨부했어요. 워커가 카드와 Task 4를 갱신하고 리뷰를 요청했어요.
 - 2026-12-29: `gemini-4-neon` medium 리뷰 결과 P1 1건, P2 2건, P3 2건을 PR 댓글로 남기고 워커에 수정과 재검증을 지시했어요.
+- 2026-12-29: S1-1 PR #1을 merge commit 43d34c3b96a0778ea8da8a36e1d370928f03570b으로 머지했어요. 기본 브랜치 CI run 52511541076의 verify가 12분 10초 만에 통과했고, 머지 뒤 main에서 화면 테스트 7개와 타입 검사, Tauri 앱 빌드도 통과했어요.
+- 2026-12-29: S1-1을 완료로 기록하고 S1-1 worktree와 로컬 기능 브랜치를 정리했어요. 원격 기능 브랜치는 저장소의 delete_branch_on_merge가 false라 남아 있어요.
