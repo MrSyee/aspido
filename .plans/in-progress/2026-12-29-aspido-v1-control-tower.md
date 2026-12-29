@@ -89,13 +89,12 @@ source: ../../docs/product-plan.md
 ## Tasks
 
 - [ ] Task: S1-1 Mac 앱과 기본 세션 목록
-  - Stage: implementing
+  - Stage: review
   - Session: codex:01a2c109-c70f-7d33-9803-f8c8651fff38
   - Card: [상세 계획](../backlog/2026-12-29-s1-1-mac-app-session-list.md)
   - MR: [#1](https://github.com/MrSyee/aspido/pull/1)
   - Model: deepseek-v4.1-flash xhigh, 리뷰는 gemini-4-neon medium
   - Branch: feat/s1-1-mac-app-session-list
-  - Blocked: GitHub workflow 파일을 PR 브랜치에 올리지 못해 원격 CI를 시작하지 못했어요.
   - 선행: 없음
   - Acceptance: `Aspido.app`을 빌드해서 열면 이 Mac의 최근 Codex와 Claude Code 세션이 프로젝트 폴더별로 보여요. 기록 파일은 읽기만 해요.
   - Verify: `cargo test --workspace`, 화면 테스트, 빌드한 앱을 열어 실제 세션과 비교
@@ -325,3 +324,5 @@ source: ../../docs/product-plan.md
 - 2026-12-29: 사용자가 GitHub 토큰에 `workflow` 쓰기 권한을 추가했어요. 하지만 이어가는 컨트롤타워 실행 환경에서는 Codex 앱 서버 소켓과 GitHub 네트워크에 접근하지 못해 워커를 다시 깨우거나 CI 파일을 push하지 못했어요.
 - 2026-12-29: 사용자가 GitHub CI 해결은 보류하고 실패 경위를 기록한 뒤 다른 작업으로 넘어가자고 정했어요. S1-1은 PR #1, 원격 HEAD `bbfb92a`, 로컬 CI 파일은 untracked 상태로 남겨요. 원격 CI, 리뷰, 머지와 앱 확인은 아직 완료하지 않았어요.
 - 2026-12-29: 실행 환경의 네트워크와 앱 서버 접근이 열려 S1-1 워커에 Gate 1 최종 승인과 CI push 재개 지시를 보냈어요.
+- 2026-12-29: S1-1 PR #1의 CI가 `a8af88d`에서 통과했고, 합성 화면을 PR 댓글에 첨부했어요. 워커가 카드와 Task 4를 갱신하고 리뷰를 요청했어요.
+- 2026-12-29: `gemini-4-neon` medium 리뷰 결과 P1 1건, P2 2건, P3 2건을 PR 댓글로 남기고 워커에 수정과 재검증을 지시했어요.
